@@ -265,7 +265,13 @@ function endLevel2(won) {
         }
         $('btn-retry').textContent = 'PLAY AGAIN';
         $('btn-retry').style.display = 'inline-block';
-        $('btn-next-level').style.display = 'none';
+        // If player won level 2, offer next level (Level 3)
+        if (won) {
+            $('btn-next-level').textContent = 'NEXT LEVEL ➜';
+            $('btn-next-level').style.display = 'inline-block';
+        } else {
+            $('btn-next-level').style.display = 'none';
+        }
 
         $('result-ads-found').textContent = G.l2CluesFound + ' / ' + G.l2TotalClues;
         $('result-time').textContent = G.l2Timer + 's';

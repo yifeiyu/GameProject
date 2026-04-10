@@ -10,6 +10,9 @@ const G = {
     l2CluesFound: 0, l2TotalClues: 4,
     l2Active: false,
     l2RoomIndex: 0,
+    // Level 3 (Contract scan)
+    l3Timer: 60, l3MaxTime: 60,
+    l3Found: 0, l3TotalTerms: 0,
 };
 
 // ==================== ALL 20 ADS ====================
@@ -105,6 +108,56 @@ const L2_ROOMS = [
 
 // Flatten all hotspots for total count
 const L2_TOTAL_CLUES = L2_ROOMS.reduce((sum, room) => sum + room.hotspots.length, 0);
+
+// ==================== LEVEL 3: ILLEGAL CONTRACT TERMS ====================
+// Seven problematic terms with RTA legal reference and missed-consequence
+const illegalTerms = [
+    {
+        id: 1,
+        phrase: "No pets of any kind are allowed.",
+        law: "Section 14: Clauses that attempt to prohibit pets are typically unenforceable under the RTA.",
+        consequence: "Neighbor complaints and the landlord demanding you remove your cat.",
+    },
+    {
+        id: 2,
+        phrase: "The tenant must pay 3 months' rent as deposit.",
+        law: "Section 105: Landlords can only collect a last month's rent deposit — not an arbitrary multi-month cash deposit.",
+        consequence: "Short cashflow: next month you can't afford groceries.",
+    },
+    {
+        id: 3,
+        phrase: "Landlord may enter the unit at any time for inspection.",
+        law: "Sections 26/27: Landlord entry requires at least 24 hours' written notice except in emergencies.",
+        consequence: "Landlord barges in while you're showering — mental health hit.",
+    },
+    {
+        id: 4,
+        phrase: "Post-dated checks are mandatory for rent payment.",
+        law: "Section 108: A landlord cannot force a tenant to provide post-dated cheques.",
+        consequence: "Auto-debit failure causes overdraft fees and penalties.",
+    },
+    {
+        id: 5,
+        phrase: "Tenant is responsible for all repairs including plumbing.",
+        law: "Section 20: Landlords must maintain the unit in a good state of repair and fit for habitation.",
+        consequence: "Pipe bursts — you pay $500 out of pocket to fix it.",
+    },
+    {
+        id: 6,
+        phrase: "Rent will increase by 10% every year automatically.",
+        law: "Section 120: Any rent increase must follow the government's rent increase guideline and proper notice.",
+        consequence: "Rent spikes — you need to take extra jobs to cover it.",
+    },
+    {
+        id: 7,
+        phrase: "The tenant must pay for professional carpet cleaning upon moving out.",
+        law: "Section 33: Tenants are responsible for basic cleanliness, not mandatory professional cleaning fees.",
+        consequence: "Landlord illegally deducts $300 from your deposit for professional cleaning.",
+    }
+];
+
+// Level 3 total terms
+const L3_TOTAL_TERMS = illegalTerms.length;
 
 const REF_W = 1920;
 const REF_H = 1080;

@@ -147,6 +147,28 @@
     <div class="room-container" id="room-container">
         <img src="photo/LivingRoom.png" class="room-bg" id="room-bg" alt="Living Room">
     </div>
+
+    <!-- Level 3 Intro -->
+    <div class="level-intro" id="level3-intro">
+        <h1>⚖️ LEVEL 3</h1>
+        <h2>Contract Scan — Find the Illegal Clauses</h2>
+        <p>
+            You're reviewing the tenancy agreement — find the <strong style="color:#ff6b6b;">7 illegal clauses</strong> in this sample contract within 60 seconds.
+            Hover over suspicious lines to highlight them, and click to flag and see the legal reference.
+        </p>
+        <div class="goal-text">
+            🎯 Highlight all 7 illegal clauses within 60 seconds<br>
+            <span style="font-size:13px;color:#888;">Wrong clicks cost 5 seconds and shake the screen.</span>
+        </div>
+        <button class="btn-begin" id="btn-begin-l3">BEGIN CONTRACT SCAN</button>
+    </div>
+
+    <!-- Level 3: Contract Container -->
+    <div class="contract-wrapper" id="contract-wrapper" style="display:none;">
+        <div class="contract-paper" id="contract-container" role="document" aria-label="Sample Tenancy Agreement">
+            <!-- contract text will be injected here by level3.js -->
+        </div>
+    </div>
 </div>
 
 <!-- Knowledge Popup (Level 2) -->
@@ -160,6 +182,15 @@
     <button class="kp-btn" id="kp-btn">GOT IT!</button>
 </div>
 
+<!-- Law Card Popup (Level 3) -->
+<div class="lc-backdrop" id="lc-backdrop"></div>
+<div class="law-card" id="law-card" style="display:none;">
+    <div class="lc-title">OBJECTION!</div>
+    <div class="lc-law" id="lc-law">Section ...</div>
+    <div class="lc-text" id="lc-text">Explanation and consequence</div>
+    <button class="kp-btn" id="lc-btn">GOT IT!</button>
+</div>
+
 <!-- Mute Toggle -->
 <button class="mute-btn" id="mute-btn" title="Toggle Sound">🔊</button>
 
@@ -169,6 +200,7 @@
 <script src="js/ui.js"></script>
 <script src="js/level1.js"></script>
 <script src="js/level2.js"></script>
+<script src="js/level3.js"></script>
 <script src="js/main.js"></script>
 
 </body>

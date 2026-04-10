@@ -124,8 +124,26 @@ $('btn-next-level').addEventListener('click', () => {
     $('result-overlay').classList.remove('active');
     $('desktop-bg').classList.remove('active');
     $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
-    G.level = 2;
-    showLevel2Intro();
+    // Decide which next level to show based on current level
+    if (G.level === 1) {
+        G.level = 2;
+        showLevel2Intro();
+    } else if (G.level === 2) {
+        // Clean up Level 2 state/UI before moving on
+        if (typeof cleanupLevel2 === 'function') cleanupLevel2();
+        if (Audio && typeof Audio.stopBGM === 'function') Audio.stopBGM();
+        G.level = 3;
+        if (typeof showLevel3Intro === 'function') {
+            showLevel3Intro();
+        } else {
+            // Fallback: start level3 if function is missing
+            if (typeof startLevel3 === 'function') startLevel3();
+        }
+    } else {
+        // default: go to main menu
+        $('level-intro').classList.add('active');
+        G.level = 1;
+    }
 });
 
 $('btn-begin-l2').addEventListener('click', () => {
