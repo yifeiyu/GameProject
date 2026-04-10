@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Survival</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a1a;
+            color: #fff;
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ==================== START SCREEN ==================== */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0a0a1a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        #start-screen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(255,107,107,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(78,205,196,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .float-icon {
+            position: absolute; font-size: 30px; opacity: 0.15;
+            animation: floatAround 8s ease-in-out infinite;
+            pointer-events: none; z-index: 1;
+        }
+        @keyframes floatAround {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            75% { transform: translateY(15px) rotate(-5deg); }
+        }
+
+        .title-container {
+            text-align: center; z-index: 2;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        @keyframes titleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .title-rental {
+            font-family: 'Press Start 2P', cursive; font-size: 60px; color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255,107,107,0.5), 0 0 40px rgba(255,107,107,0.3), 4px 4px 0 #8b0000;
+            letter-spacing: 8px; margin-bottom: 10px;
+        }
+        .title-survival {
+            font-family: 'Press Start 2P', cursive; font-size: 60px; color: #4ecdc4;
+            text-shadow: 0 0 10px rgba(78,205,196,0.5), 0 0 40px rgba(78,205,196,0.3), 4px 4px 0 #006060;
+            letter-spacing: 8px;
+        }
+        .subtitle { font-size: 14px; color: #888; margin-top: 20px; letter-spacing: 4px; text-transform: uppercase; }
+
+        .start-btn {
+            z-index: 2; margin-top: 60px; padding: 18px 60px;
+            font-family: 'Press Start 2P', cursive; font-size: 20px; color: #fff;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24); border: none; border-radius: 8px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 4px;
+            box-shadow: 0 8px 0 #8b0000, 0 10px 20px rgba(0,0,0,0.5);
+            transition: all 0.1s ease; animation: blink 1.5s ease-in-out infinite;
+        }
+        .start-btn:hover { transform: translateY(2px); box-shadow: 0 6px 0 #8b0000; animation: none; opacity: 1; }
+        .start-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #8b0000; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ==================== GAME SCREEN ==================== */
+        #game-screen { display: none; height: 100vh; background: #111; position: relative; }
+
+        /* HUD */
+        .hud {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 30px; background: linear-gradient(180deg, #1a1a3e 0%, #0f0f23 100%);
+            border-bottom: 2px solid #333; position: relative; z-index: 10;
+        }
+        .hud-left, .hud-right { display: flex; gap: 28px; align-items: center; }
+        .hud-item { display: flex; align-items: center; gap: 8px; }
+        .hud-icon { font-size: 20px; }
+        .hud-label { color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .hud-value { color: #fff; font-family: 'Press Start 2P', cursive; font-size: 14px; }
+        .money-value { color: #4ecdc4; }
+        .energy-value { color: #ffe66d; }
+        .timer-value { color: #ff6b6b; }
+        .score-value { color: #a29bfe; }
+        .level-badge {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            padding: 8px 20px; border-radius: 20px;
+            font-family: 'Press Start 2P', cursive; font-size: 11px; letter-spacing: 2px;
+        }
+
+        .timer-bar-container { width: 100%; height: 6px; background: #1a1a1a; }
+        .timer-bar {
+            height: 100%; background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            transition: width 0.3s linear; border-radius: 0 3px 3px 0;
+        }
+        .timer-bar.warning { background: linear-gradient(90deg, #ff0000, #ff4444); animation: pulseBar 0.5s ease-in-out infinite; }
+        @keyframes pulseBar { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        /* Level Intro */
+        .level-intro {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.92); z-index: 100;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+        .level-intro.active { display: flex; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .level-intro h1 { font-family: 'Press Start 2P', cursive; font-size: 36px; color: #ff6b6b; margin-bottom: 20px; }
+        .level-intro h2 { font-size: 22px; color: #ccc; margin-bottom: 15px; font-weight: 400; }
+        .level-intro p { font-size: 16px; color: #888; max-width: 600px; line-height: 1.8; margin-bottom: 20px; }
+        .level-intro .goal-text { color: #4ecdc4; font-weight: 700; font-size: 17px; margin-bottom: 30px; line-height: 1.8; }
+
+        .btn-begin {
+            padding: 15px 50px; font-family: 'Press Start 2P', cursive; font-size: 14px; color: #fff;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe); border: none; border-radius: 8px;
+            cursor: pointer; box-shadow: 0 6px 0 #4a3db5, 0 8px 15px rgba(0,0,0,0.4);
+            transition: all 0.1s ease; letter-spacing: 2px;
+        }
+        .btn-begin:hover { transform: translateY(2px); box-shadow: 0 4px 0 #4a3db5; }
+        .btn-begin:active { transform: translateY(5px); box-shadow: 0 1px 0 #4a3db5; }
+
+        /* ==================== FAKE DESKTOP ==================== */
+        .desktop-bg {
+            display: none; width: 100%; height: calc(100vh - 72px);
+            background: linear-gradient(135deg, #1a3a5c 0%, #0d2137 40%, #1a1a3e 100%);
+            position: relative; overflow: hidden;
+        }
+        .desktop-bg.active { display: block; }
+
+        .desktop-icons { padding: 30px; display: flex; flex-direction: column; gap: 25px; width: 120px; }
+        .desktop-icon { text-align: center; opacity: 0.35; pointer-events: none; }
+        .desktop-icon .icon-img { font-size: 36px; }
+        .desktop-icon .icon-label { font-size: 11px; color: #ccc; margin-top: 4px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+
+        .taskbar {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+            background: linear-gradient(180deg, #2a2a4a, #1a1a30);
+            border-top: 1px solid #444; display: flex; align-items: center; padding: 0 15px; gap: 10px;
+        }
+        .taskbar-btn { padding: 5px 12px; background: rgba(255,255,255,0.08); border-radius: 4px; font-size: 11px; color: #aaa; }
+        .taskbar-time { margin-left: auto; font-size: 12px; color: #999; }
+
+        /* ==================== POPUP AD WINDOWS ==================== */
+        .popup-ad {
+            position: absolute;
+            width: 440px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 15px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06);
+            z-index: 20;
+            cursor: default;
+            user-select: none;
+            transform-origin: center center;
+        }
+
+        .popup-ad.entering { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes popIn {
+            0% { transform: scale(0.15) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(var(--scale, 1)) rotate(var(--rot, 0deg)); opacity: 1; }
+        }
+
+        .popup-ad.dismissed { animation: popOut 0.3s ease-in forwards; pointer-events: none; }
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.4) translateY(-60px); opacity: 0; }
+        }
+
+        /* Title bar */
+        .popup-titlebar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 12px; background: #2a2a4a; border-bottom: 1px solid #444;
+        }
+        .popup-titlebar-left { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; }
+        .popup-titlebar-icon { font-size: 14px; }
+        .popup-titlebar-btns { display: flex; gap: 6px; }
+        .win-btn { width: 14px; height: 14px; border-radius: 50%; border: none; cursor: pointer; transition: all 0.15s; }
+        .win-btn-min { background: #ffe66d; }
+        .win-btn-max { background: #4ecdc4; }
+        .win-btn-close { background: #ff6b6b; }
+        .win-btn-close:hover { background: #ff4444; transform: scale(1.4); box-shadow: 0 0 10px rgba(255,68,68,0.7); }
+
+        /* Body */
+        .popup-body { padding: 18px 22px; background: linear-gradient(180deg, #1e1e3a, #16162e); }
+
+        .popup-ad-tag {
+            display: inline-block; padding: 3px 10px; border-radius: 4px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+        }
+        .tag-listing { background: rgba(78,205,196,0.15); color: #4ecdc4; }
+        .tag-hot { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+        .tag-deal { background: rgba(255,230,109,0.15); color: #ffe66d; }
+        .tag-new { background: rgba(162,155,254,0.15); color: #a29bfe; }
+        .tag-special { background: rgba(253,150,68,0.15); color: #fd9644; }
+        .tag-urgent { background: rgba(255,56,56,0.2); color: #ff3838; }
+
+        .popup-ad-title { font-size: 18px; font-weight: 900; margin-bottom: 8px; color: #f0f0f0; line-height: 1.3; }
+        .popup-ad-price {
+            display: inline-block; padding: 4px 14px; background: rgba(78,205,196,0.12);
+            color: #4ecdc4; border-radius: 20px; font-size: 14px; font-weight: 700; margin-bottom: 12px;
+        }
+        .popup-ad-desc { font-size: 13px; color: #999; line-height: 1.7; margin-bottom: 16px; }
+
+        .popup-ad-actions { display: flex; gap: 10px; }
+        .btn-select {
+            flex: 1; padding: 10px; border: none; border-radius: 6px;
+            font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+        }
+        .btn-select-yes { background: linear-gradient(135deg, #4ecdc4, #44b3ab); color: #fff; }
+        .btn-select-yes:hover { background: linear-gradient(135deg, #5de0d6, #4ecdc4); transform: translateY(-1px); box-shadow: 0 4px 15px rgba(78,205,196,0.3); }
+        .btn-select-no { background: rgba(255,255,255,0.08); color: #999; border: 1px solid #333; }
+        .btn-select-no:hover { background: rgba(255,107,107,0.15); color: #ff6b6b; border-color: #ff6b6b; }
+
+        /* ==================== SCREEN FLASH ==================== */
+        .feedback-flash {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999; pointer-events: none; opacity: 0;
+        }
+        .feedback-flash.good { background: rgba(78,205,196,0.18); animation: flashFx 0.6s ease forwards; }
+        .feedback-flash.bad { background: rgba(255,107,107,0.18); animation: flashFx 0.6s ease forwards; }
+        .feedback-flash.warn { background: rgba(255,230,109,0.18); animation: flashFx 0.6s ease forwards; }
+        @keyframes flashFx { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed; top: 85px; left: 50%; transform: translateX(-50%) translateY(-20px);
+            padding: 14px 30px; border-radius: 10px; font-weight: 700; font-size: 15px;
+            z-index: 10000; opacity: 0; transition: all 0.4s ease; pointer-events: none;
+            max-width: 90vw; text-align: center; white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.good { background: linear-gradient(135deg, #00b894, #00cec9); color: #fff; box-shadow: 0 5px 25px rgba(0,184,148,0.4); }
+        .toast.bad { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: #fff; box-shadow: 0 5px 25px rgba(255,107,107,0.4); }
+        .toast.warn { background: linear-gradient(135deg, #fdcb6e, #e17055); color: #fff; box-shadow: 0 5px 25px rgba(225,112,85,0.4); }
+
+        /* ==================== RESULT OVERLAY ==================== */
+        .result-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.94); z-index: 5000;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+        .result-overlay.active { display: flex; animation: fadeIn 0.5s ease; }
+        .result-overlay .result-icon { font-size: 80px; margin-bottom: 20px; }
+        .result-overlay h1 { font-family: 'Press Start 2P', cursive; font-size: 28px; margin-bottom: 15px; }
+        .result-overlay h1.win { color: #4ecdc4; }
+        .result-overlay h1.lose { color: #ff6b6b; }
+        .result-overlay p { font-size: 18px; color: #999; margin-bottom: 10px; max-width: 500px; line-height: 1.6; }
+        .result-overlay .stats { display: flex; gap: 35px; margin: 30px 0; flex-wrap: wrap; justify-content: center; }
+        .result-overlay .stat-box { text-align: center; }
+        .result-overlay .stat-box .stat-val { font-family: 'Press Start 2P', cursive; font-size: 20px; color: #4ecdc4; }
+        .result-overlay .stat-box .stat-label { font-size: 11px; color: #666; margin-top: 5px; text-transform: uppercase; letter-spacing: 2px; }
+
+        .btn-retry {
+            margin-top: 20px; padding: 15px 50px; font-family: 'Press Start 2P', cursive; font-size: 14px; color: #fff;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24); border: none; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 6px 0 #8b0000, 0 8px 15px rgba(0,0,0,0.4); transition: all 0.1s ease; letter-spacing: 2px;
+        }
+        .btn-retry:hover { transform: translateY(2px); box-shadow: 0 4px 0 #8b0000; }
+
+        /* Mute button */
+        .mute-btn {
+            position: fixed; bottom: 15px; right: 15px; z-index: 9000;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            color: #ccc; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; backdrop-filter: blur(8px);
+        }
+        .mute-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+        .mute-btn.muted { opacity: 0.5; }
+
+        /* ==================== LEVEL 2: ROOM INSPECTION ==================== */
+        .room-container {
+            display: none; width: 100%; height: calc(100vh - 72px);
+            position: relative; overflow: hidden; background: #000;
+            cursor: crosshair;
+        }
+        .room-container.active { display: block; }
+
+        .room-bg {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Hotspot debug outline (hidden in prod) */
+        .hotspot-area {
+            position: absolute; cursor: pointer;
+            /* border: 2px dashed rgba(255,255,0,0.0); */ /* uncomment to debug */
+            transition: all 0.3s;
+            z-index: 5;
+        }
+        .hotspot-area:hover {
+            background: rgba(255,255,255,0.04);
+        }
+
+        /* Found marker — pulsing ring on discovered hotspot */
+        .found-marker {
+            position: absolute; pointer-events: none; z-index: 10;
+            border: 3px solid #4ecdc4; border-radius: 50%;
+            width: 70px; height: 70px;
+            transform: translate(-50%, -50%);
+            animation: foundPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(78,205,196,0.5), inset 0 0 15px rgba(78,205,196,0.2);
+        }
+        .found-marker::after {
+            content: '✓'; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px; color: #4ecdc4; font-weight: 900;
+        }
+        @keyframes foundPulse {
+            0%,100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.7; }
+        }
+
+        /* Wrong click X marker */
+        .wrong-marker {
+            position: absolute; pointer-events: none; z-index: 10;
+            font-size: 36px; color: #ff6b6b;
+            transform: translate(-50%, -50%);
+            animation: wrongPop 0.8s ease forwards;
+        }
+        @keyframes wrongPop {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* Knowledge popup */
+        .knowledge-popup {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: linear-gradient(135deg, #1e1e3a 0%, #2a2a5a 100%);
+            border: 2px solid #4ecdc4; border-radius: 16px;
+            padding: 35px 40px; max-width: 520px; width: 90vw;
+            z-index: 6000; text-align: center;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.8), 0 0 40px rgba(78,205,196,0.2);
+            opacity: 0; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .knowledge-popup.active {
+            display: block; opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .knowledge-popup .kp-icon { font-size: 50px; margin-bottom: 12px; }
+        .knowledge-popup .kp-title {
+            font-family: 'Press Start 2P', cursive; font-size: 14px;
+            color: #4ecdc4; margin-bottom: 15px;
+        }
+        .knowledge-popup .kp-text {
+            font-size: 16px; color: #ddd; line-height: 1.8; margin-bottom: 20px;
+        }
+        .knowledge-popup .kp-tip {
+            background: rgba(78,205,196,0.1); border-left: 3px solid #4ecdc4;
+            padding: 12px 16px; border-radius: 0 8px 8px 0; text-align: left;
+            font-size: 14px; color: #aaa; line-height: 1.7; margin-bottom: 20px;
+        }
+        .knowledge-popup .kp-btn {
+            padding: 12px 40px; font-family: 'Press Start 2P', cursive; font-size: 11px;
+            color: #fff; background: linear-gradient(135deg, #4ecdc4, #44b3ab);
+            border: none; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 4px 0 #2a8a83; transition: all 0.1s;
+        }
+        .knowledge-popup .kp-btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 #2a8a83; }
+
+        /* Knowledge popup backdrop */
+        .kp-backdrop {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 5500;
+        }
+        .kp-backdrop.active { display: block; }
+
+        /* Penalty text flying up */
+        .penalty-text {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Press Start 2P', cursive; font-size: 24px; color: #ff6b6b;
+            z-index: 10000; pointer-events: none;
+            animation: penaltyFly 1s ease forwards;
+        }
+        @keyframes penaltyFly {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1.2); opacity: 0; }
+        }
+
+        /* Room HUD items */
+        .hud-clues .hud-value { color: #ffd93d; }
+
+        /* Level 2 intro */
+        .level-intro .l2-preview {
+            width: 320px; height: 180px; border-radius: 10px; overflow: hidden;
+            margin: 15px auto; border: 2px solid #333;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        .level-intro .l2-preview img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        /* Next Level button (green variant) */
+        .btn-next-level {
+            margin-top: 10px; padding: 15px 50px; font-family: 'Press Start 2P', cursive; font-size: 14px; color: #fff;
+            background: linear-gradient(135deg, #4ecdc4, #44b3ab); border: none; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 6px 0 #2a8a83, 0 8px 15px rgba(0,0,0,0.4); transition: all 0.1s ease; letter-spacing: 2px;
+        }
+        .btn-next-level:hover { transform: translateY(2px); box-shadow: 0 4px 0 #2a8a83; }
+        .btn-next-level:active { transform: translateY(5px); box-shadow: 0 1px 0 #2a8a83; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f23; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- ==================== START SCREEN ==================== -->
+<div id="start-screen">
+    <div class="float-icon" style="top:10%;left:8%;animation-delay:0s;">🏠</div>
+    <div class="float-icon" style="top:20%;right:12%;animation-delay:1s;">🔑</div>
+    <div class="float-icon" style="top:60%;left:15%;animation-delay:2s;">📋</div>
+    <div class="float-icon" style="top:70%;right:10%;animation-delay:0.5s;">💰</div>
+    <div class="float-icon" style="top:40%;left:5%;animation-delay:3s;">📦</div>
+    <div class="float-icon" style="top:80%;left:50%;animation-delay:1.5s;">🏢</div>
+    <div class="float-icon" style="top:15%;left:45%;animation-delay:2.5s;">🛏️</div>
+    <div class="float-icon" style="top:55%;right:20%;animation-delay:0.8s;">📄</div>
+
+    <div class="title-container">
+        <div class="title-rental">RENTAL</div>
+        <div class="title-survival">SURVIVAL</div>
+        <div class="subtitle">Can you survive the rental market?</div>
+    </div>
+    <button class="start-btn" id="btn-start">GAME START</button>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div id="game-screen">
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-left">
+            <div class="level-badge" id="hud-level">LEVEL 1</div>
+            <div class="hud-item">
+                <span class="hud-icon">💰</span>
+                <div>
+                    <div class="hud-label">Money</div>
+                    <div class="hud-value money-value" id="hud-money">$3,000</div>
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-icon">⚡</span>
+                <div>
+                    <div class="hud-label">Energy</div>
+                    <div class="hud-value energy-value" id="hud-energy">100</div>
+                </div>
+            </div>
+        </div>
+        <div class="hud-right">
+            <div class="hud-item">
+                <span class="hud-icon">✅</span>
+                <div>
+                    <div class="hud-label">Good Ads Found</div>
+                    <div class="hud-value score-value" id="hud-score">0 / 3</div>
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-icon">⏱️</span>
+                <div>
+                    <div class="hud-label">Time Left</div>
+                    <div class="hud-value timer-value" id="hud-timer">20</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="timer-bar-container">
+        <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+    </div>
+
+    <!-- Level Intro -->
+    <div class="level-intro" id="level-intro">
+        <h1>📋 LEVEL 1</h1>
+        <h2>Spot the Real Listings</h2>
+        <p>
+            You just opened a rental website and <strong style="color:#ff6b6b;">pop-up ads are flooding your screen!</strong><br><br>
+            🟢 <strong style="color:#4ecdc4;">Good Ads</strong> — Real listings! Select them to score!<br>
+            🔴 <strong style="color:#ff6b6b;">Scam Ads</strong> — Selecting costs <strong style="color:#ff6b6b;">$500</strong><br>
+            🟡 <strong style="color:#ffe66d;">Bad Rule Ads</strong> — Selecting drains <strong style="color:#ffe66d;">Energy</strong>
+        </p>
+        <div class="goal-text">
+            🎯 Find 3 Good Ads within 20 seconds<br>
+            <span style="font-size:13px;color:#888;">Close the front popup to see the one behind it!</span>
+        </div>
+        <button class="btn-begin" id="btn-begin">BEGIN</button>
+    </div>
+
+    <!-- Fake Desktop -->
+    <div class="desktop-bg" id="desktop-bg">
+        <div class="desktop-icons">
+            <div class="desktop-icon"><div class="icon-img">🗂️</div><div class="icon-label">My Files</div></div>
+            <div class="desktop-icon"><div class="icon-img">🌐</div><div class="icon-label">Browser</div></div>
+            <div class="desktop-icon"><div class="icon-img">🗑️</div><div class="icon-label">Trash</div></div>
+            <div class="desktop-icon"><div class="icon-img">📧</div><div class="icon-label">Email</div></div>
+        </div>
+        <div class="taskbar">
+            <div class="taskbar-btn">🏠 Start</div>
+            <div class="taskbar-btn">🌐 RentFinder.ca</div>
+            <div class="taskbar-time" id="taskbar-time">12:00 PM</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    <!-- Flash -->
+    <div class="feedback-flash" id="flash"></div>
+
+    <!-- Result Overlay -->
+    <div class="result-overlay" id="result-overlay">
+        <div class="result-icon" id="result-icon"></div>
+        <h1 id="result-title"></h1>
+        <p id="result-msg"></p>
+        <div class="stats">
+            <div class="stat-box"><div class="stat-val" id="result-ads-found">0</div><div class="stat-label">Good Ads</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-time">0s</div><div class="stat-label">Time Left</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-money">$0</div><div class="stat-label">Money</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-energy">0</div><div class="stat-label">Energy</div></div>
+        </div>
+        <button class="btn-retry" id="btn-retry">TRY AGAIN</button>
+        <button class="btn-next-level" id="btn-next-level" style="display:none;">NEXT LEVEL ➜</button>
+    </div>
+
+    <!-- Level 2 Intro -->
+    <div class="level-intro" id="level2-intro">
+        <h1>🔍 LEVEL 2</h1>
+        <h2>名侦探找茬 — Room Inspection</h2>
+        <p>
+            You're visiting an apartment in person!<br>
+            Look carefully at this living room and <strong style="color:#ff6b6b;">find the hidden clues</strong> that reveal problems.<br><br>
+            🔍 <strong style="color:#4ecdc4;">Click suspicious areas</strong> to investigate<br>
+            ❌ <strong style="color:#ff6b6b;">Wrong clicks</strong> cost <strong style="color:#ff6b6b;">5 seconds</strong><br>
+            ✅ <strong style="color:#4ecdc4;">Find the clue</strong> to learn a rental survival tip!
+        </p>
+        <div class="l2-preview">
+            <img src="photo/LivingRoom.png" alt="Room Preview">
+        </div>
+        <div class="goal-text">
+            🎯 Find the hidden clue within 60 seconds!<br>
+            <span style="font-size:13px;color:#888;">Click on anything that looks suspicious…</span>
+        </div>
+        <button class="btn-begin" id="btn-begin-l2">BEGIN INSPECTION</button>
+    </div>
+
+    <!-- Level 2: Room Inspection -->
+    <div class="room-container" id="room-container">
+        <img src="photo/LivingRoom.png" class="room-bg" id="room-bg" alt="Living Room">
+    </div>
+</div>
+
+<!-- Knowledge Popup (Level 2) -->
+<div class="kp-backdrop" id="kp-backdrop"></div>
+<div class="knowledge-popup" id="knowledge-popup">
+    <div class="kp-icon" id="kp-icon">🪟</div>
+    <div class="kp-title" id="kp-title">CLUE FOUND!</div>
+    <div class="kp-text" id="kp-text"></div>
+    <div class="kp-tip" id="kp-tip"></div>
+    <button class="kp-btn" id="kp-btn">GOT IT!</button>
+</div>
+
+<!-- Mute Toggle -->
+<button class="mute-btn" id="mute-btn" title="Toggle Sound">🔊</button>
+
+<script>
+// ==================== AUDIO ENGINE (Web Audio API) ====================
+const Audio = (() => {
+    let ctx = null;
+    let bgmGain = null;
+    let bgmInterval = null;
+    let muted = false;
+
+    function init() {
+        if (ctx) return;
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        bgmGain = ctx.createGain();
+        bgmGain.gain.value = 0.12;
+        bgmGain.connect(ctx.destination);
+    }
+
+    // --- Basic oscillator note ---
+    function playTone(freq, duration, type = 'sine', vol = 0.15, delay = 0) {
+        if (!ctx || muted) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.05);
+    }
+
+    // --- Noise burst (for click/dismiss) ---
+    function playNoise(duration = 0.06, vol = 0.08) {
+        if (!ctx || muted) return;
+        const bufferSize = ctx.sampleRate * duration;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+        }
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const gain = ctx.createGain();
+        gain.gain.value = vol;
+        // High-pass filter for a "click" feel
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1500;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start();
+    }
+
+    // --- Sound Effects ---
+    const sfx = {
+        click() {
+            playNoise(0.05, 0.1);
+            playTone(800, 0.06, 'square', 0.04);
+        },
+        popupSpawn() {
+            playTone(300 + Math.random() * 200, 0.08, 'square', 0.05);
+            playTone(600 + Math.random() * 300, 0.06, 'sine', 0.03, 0.03);
+        },
+        dismiss() {
+            playTone(400, 0.1, 'sawtooth', 0.06);
+            playTone(250, 0.12, 'sawtooth', 0.04, 0.05);
+        },
+        selectGood() {
+            // Cheerful ascending arpeggio
+            playTone(523, 0.12, 'sine', 0.15);
+            playTone(659, 0.12, 'sine', 0.13, 0.1);
+            playTone(784, 0.15, 'sine', 0.12, 0.2);
+            playTone(1047, 0.25, 'sine', 0.1, 0.3);
+        },
+        selectScam() {
+            // Harsh buzzer
+            playTone(150, 0.3, 'sawtooth', 0.18);
+            playTone(140, 0.3, 'square', 0.12, 0.05);
+            playNoise(0.15, 0.12);
+        },
+        selectBad() {
+            // Descending "uh oh"
+            playTone(440, 0.12, 'triangle', 0.12);
+            playTone(330, 0.15, 'triangle', 0.1, 0.1);
+            playTone(220, 0.2, 'triangle', 0.08, 0.2);
+        },
+        timerWarning() {
+            playTone(880, 0.08, 'square', 0.1);
+            playTone(880, 0.08, 'square', 0.08, 0.15);
+        },
+        levelWin() {
+            // Triumphant fanfare
+            const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+            notes.forEach((f, i) => {
+                playTone(f, 0.2, 'sine', 0.12, i * 0.12);
+                playTone(f * 0.5, 0.2, 'triangle', 0.06, i * 0.12);
+            });
+        },
+        levelLose() {
+            // Sad descending
+            const notes = [440, 415, 370, 330, 294, 220];
+            notes.forEach((f, i) => {
+                playTone(f, 0.25, 'sine', 0.1, i * 0.18);
+                playTone(f * 0.75, 0.25, 'triangle', 0.05, i * 0.18);
+            });
+        },
+        startGame() {
+            playTone(330, 0.1, 'square', 0.08);
+            playTone(440, 0.1, 'square', 0.08, 0.1);
+            playTone(550, 0.15, 'square', 0.1, 0.2);
+        },
+
+        // --- Level 2 sounds ---
+        windowOpen() {
+            // Creaky window opening sound
+            playTone(180, 0.15, 'sawtooth', 0.08);
+            playTone(220, 0.2, 'sawtooth', 0.06, 0.1);
+            playTone(160, 0.25, 'sawtooth', 0.05, 0.2);
+            playNoise(0.2, 0.06);
+        },
+        drillNoise() {
+            // Electric drill — harsh oscillating noise
+            if (!ctx || muted) return;
+            const duration = 1.5;
+            // Buzzy oscillator that wobbles in frequency
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc1.frequency.value = 180;
+            osc2.type = 'square';
+            osc2.frequency.value = 185;
+
+            // LFO modulates pitch for that wobble
+            lfo.type = 'sine';
+            lfo.frequency.value = 25;
+            lfoGain.gain.value = 40;
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc1.frequency);
+            lfoGain.connect(osc2.frequency);
+
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + duration - 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+
+            // Add noise layer
+            const bufSize = ctx.sampleRate * duration;
+            const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * 0.3;
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+            const nGain = ctx.createGain();
+            nGain.gain.value = 0.08;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 800;
+            bp.Q.value = 2;
+            noise.connect(bp);
+            bp.connect(nGain);
+            nGain.connect(gain);
+
+            gain.connect(ctx.destination);
+            osc1.start(); osc2.start(); lfo.start(); noise.start();
+            osc1.stop(ctx.currentTime + duration);
+            osc2.stop(ctx.currentTime + duration);
+            lfo.stop(ctx.currentTime + duration);
+            noise.stop(ctx.currentTime + duration);
+        },
+        wrongClick() {
+            // Short error buzz
+            playTone(200, 0.08, 'square', 0.12);
+            playTone(150, 0.1, 'square', 0.08, 0.05);
+            playNoise(0.04, 0.1);
+        },
+        clueFound() {
+            // Discovery chime
+            playTone(659, 0.1, 'sine', 0.14);
+            playTone(880, 0.12, 'sine', 0.12, 0.08);
+            playTone(1047, 0.18, 'sine', 0.1, 0.16);
+            playTone(1319, 0.3, 'sine', 0.08, 0.26);
+        }
+    };
+
+    // --- Background Music (procedural lo-fi loop) ---
+    // Uses a simple pentatonic pattern looping
+    const bgmNotes = [
+        262, 294, 330, 392, 440,   // C4 pentatonic
+        523, 440, 392, 330, 294,
+        262, 330, 392, 440, 523,
+        440, 392, 330, 294, 262,
+    ];
+
+    function startBGM() {
+        if (!ctx || bgmInterval) return;
+        let noteIdx = 0;
+        const tempo = 220; // ms per note
+
+        function playBgmNote() {
+            if (!ctx || muted) return;
+            const freq = bgmNotes[noteIdx % bgmNotes.length];
+            // Melody
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.07, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(bgmGain);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+
+            // Sub bass on every 4th note
+            if (noteIdx % 4 === 0) {
+                const bass = ctx.createOscillator();
+                const bg = ctx.createGain();
+                bass.type = 'triangle';
+                bass.frequency.value = freq * 0.25;
+                bg.gain.setValueAtTime(0.1, ctx.currentTime);
+                bg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                bass.connect(bg);
+                bg.connect(bgmGain);
+                bass.start();
+                bass.stop(ctx.currentTime + 0.55);
+            }
+
+            noteIdx++;
+        }
+
+        playBgmNote();
+        bgmInterval = setInterval(playBgmNote, tempo);
+    }
+
+    function stopBGM() {
+        if (bgmInterval) {
+            clearInterval(bgmInterval);
+            bgmInterval = null;
+        }
+    }
+
+    // --- Level 2 BGM (suspenseful detective vibe) ---
+    const bgm2Notes = [
+        196, 220, 262, 247, 220, 196,   // G3 minor-ish
+        175, 196, 220, 262, 247, 220,
+        294, 262, 247, 220, 196, 175,
+        165, 175, 196, 220, 196, 175,
+    ];
+
+    function startBGM2() {
+        if (!ctx || bgmInterval) return;
+        let noteIdx = 0;
+        const tempo = 300; // slower, moodier
+
+        function playBgm2Note() {
+            if (!ctx || muted) return;
+            const freq = bgm2Notes[noteIdx % bgm2Notes.length];
+            // Melody — triangle for warm suspense
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.06, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+            osc.connect(gain);
+            gain.connect(bgmGain);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.55);
+
+            // Pad on every 3rd note
+            if (noteIdx % 3 === 0) {
+                const pad = ctx.createOscillator();
+                const pg = ctx.createGain();
+                pad.type = 'sine';
+                pad.frequency.value = freq * 0.5;
+                pg.gain.setValueAtTime(0.04, ctx.currentTime);
+                pg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+                pad.connect(pg);
+                pg.connect(bgmGain);
+                pad.start();
+                pad.stop(ctx.currentTime + 0.85);
+            }
+
+            noteIdx++;
+        }
+
+        playBgm2Note();
+        bgmInterval = setInterval(playBgm2Note, tempo);
+    }
+
+    function toggle() {
+        muted = !muted;
+        if (muted) stopBGM();
+        return muted;
+    }
+
+    return { init, sfx, startBGM, startBGM2, stopBGM, toggle, isMuted: () => muted };
+})();
+
+// ==================== GAME STATE ====================
+const G = {
+    money: 3000, energy: 100,
+    goodAdsFound: 0, required: 3,
+    timer: 20, maxTime: 20,
+    interval: null, active: false,
+    level: 1,
+    // Level 2
+    l2Timer: 60, l2MaxTime: 60,
+    l2CluesFound: 0, l2TotalClues: 1,
+    l2Active: false,
+};
+
+// ==================== ALL 20 ADS ====================
+const allAds = [
+    // GOOD (5)
+    { type:'good', title:'Modern 1BR Condo', price:'$1,800/mo', desc:'$1,800, utilities included. Credit check & references required.', tag:'Verified Listing', tagClass:'tag-listing' },
+    { type:'good', title:'Bright Basement Suite', price:'$1,500/mo', desc:'Near subway, private entrance. Standard Ontario Lease.', tag:'Verified Listing', tagClass:'tag-listing' },
+    { type:'good', title:'Cozy Studio', price:'$1,600/mo', desc:'$1,600, furnished. Professional cleaning before move-in.', tag:'New Listing', tagClass:'tag-new' },
+    { type:'good', title:'Shared House', price:'$900/mo', desc:'$900, students only. Quiet environment, individual locks.', tag:'Student Housing', tagClass:'tag-listing' },
+    { type:'good', title:'Renovated Unit', price:'$2,100/mo', desc:'$2,100. Laundry in-suite. Employment letter needed.', tag:'Premium', tagClass:'tag-new' },
+
+    // SCAM (5) — costs $500
+    { type:'scam', title:'URGENT! Luxury Penthouse', price:'$600/mo', desc:'Landlord abroad. Wire deposit to reserve keys. No viewing needed — trust us!', tag:'🚨 URGENT', tagClass:'tag-urgent' },
+    { type:'scam', title:'No Viewing Allowed', price:'???', desc:'Send $1000 via Bitcoin to get the address. First come first serve!', tag:'🔥 HOT DEAL', tagClass:'tag-hot' },
+    { type:'scam', title:'Cheap 2BR — Keys by Mail', price:'$700/mo', desc:'Send your passport photo and cash to mail the keys to you. Easy process!', tag:'⚡ FAST', tagClass:'tag-deal' },
+    { type:'scam', title:'Mission Trip Sale', price:'$500/mo', desc:'Landlord in Africa. Pay via Western Union for 50% discount. Limited time!', tag:'💸 50% OFF', tagClass:'tag-deal' },
+    { type:'scam', title:'Facebook Special', price:'$500/mo', desc:'Cash only, no contract needed. Pay now to secure your spot! DM for details.', tag:'📱 SOCIAL', tagClass:'tag-special' },
+
+    // BAD RULES (10) — costs energy
+    { type:'bad', title:'Strict Rules Apartment', price:'$1,000/mo', desc:'NO cooking allowed. NO guests at any time. Quiet hours 6PM–10AM.', tag:'Strict Rules', tagClass:'tag-special' },
+    { type:'bad', title:'Carpet Care Suite', price:'$950/mo', desc:'NO shoes inside. Must leave shoes outside on the porch — even in winter.', tag:'House Rules', tagClass:'tag-special' },
+    { type:'bad', title:'Basement Room', price:'$1,100/mo', desc:'No windows. Must help landlord with yard work every weekend.', tag:'Basement', tagClass:'tag-new' },
+    { type:'bad', title:'Small Room — No Pets', price:'$1,200/mo', desc:'No pets (illegal but listed). No shower after 8 PM. Strict schedule.', tag:'Compact', tagClass:'tag-listing' },
+    { type:'bad', title:'Shared Room — Bunk Beds', price:'$800/mo', desc:'4 people sharing one bedroom. Bunk beds provided. "Community living."', tag:'Budget', tagClass:'tag-deal' },
+    { type:'bad', title:'Den for Rent', price:'$1,000/mo', desc:'Curtain used as a door. Shared bathroom with 6 people. Cozy!', tag:'Affordable', tagClass:'tag-deal' },
+    { type:'bad', title:'Living Room Space', price:'$700/mo', desc:'Partitioned by a screen. No privacy. But great natural light!', tag:'Open Concept', tagClass:'tag-new' },
+    { type:'bad', title:'Winter Special', price:'$1,500/mo', desc:'Tenant responsible for fixing broken furnace. Tools not included.', tag:'Seasonal', tagClass:'tag-special' },
+    { type:'bad', title:'Strict Landlord', price:'$1,100/mo', desc:'Must provide daily cleaning report of the kitchen. Inspections every Monday.', tag:'Managed', tagClass:'tag-listing' },
+    { type:'bad', title:'Cozy Nook — Dining Area', price:'$900/mo', desc:'Sofa bed in the dining area. No TV allowed. Lights off by 10 PM.', tag:'Cozy', tagClass:'tag-new' },
+];
+
+// ==================== DOM SHORTCUTS ====================
+const $ = id => document.getElementById(id);
+
+// ==================== HELPERS ====================
+function shuffle(a) {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+}
+
+function updateHUD() {
+    $('hud-money').textContent = `$${G.money.toLocaleString()}`;
+    $('hud-energy').textContent = G.energy;
+    $('hud-score').textContent = `${G.goodAdsFound} / ${G.required}`;
+    $('hud-timer').textContent = G.timer;
+    const pct = (G.timer / G.maxTime) * 100;
+    $('timer-bar').style.width = pct + '%';
+    $('timer-bar').classList.toggle('warning', G.timer <= 5);
+}
+
+let toastTimer;
+function showToast(text, type) {
+    clearTimeout(toastTimer);
+    const t = $('toast');
+    t.textContent = text;
+    t.className = 'toast ' + type;
+    requestAnimationFrame(() => t.classList.add('show'));
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function showFlash(type) {
+    const f = $('flash');
+    f.className = 'feedback-flash ' + type;
+    setTimeout(() => f.className = 'feedback-flash', 700);
+}
+
+// ==================== POPUP STACK SYSTEM ====================
+let popupStack = [];   // array of { el, ad } — index 0 = back, last = front
+let totalAds = 0;
+let dismissedCount = 0;
+
+function spawnPopups(ads) {
+    popupStack = [];
+    dismissedCount = 0;
+    totalAds = ads.length;
+    const container = $('desktop-bg');
+
+    // Full-screen chaotic positioning
+    const vw = container.clientWidth;
+    const vh = container.clientHeight;
+    const popW = 440;
+    const popH = 290;
+    // Allow popups to scatter across the whole screen with some overlap off edges
+    const padX = 30;
+    const padY = 10;
+    const maxX = vw - popW + 80;   // allow slight overflow right
+    const maxY = vh - popH + 40;   // allow slight overflow bottom
+
+    ads.forEach((ad, i) => {
+        const el = buildPopupEl(ad, i);
+
+        // Random scatter across the full viewport area
+        const x = padX + Math.random() * (maxX - padX);
+        const y = padY + Math.random() * (maxY - padY);
+        // Wilder random rotation for messy chaotic feel
+        const rot = (Math.random() - 0.5) * 12;
+        // Random scale variation: 0.88 ~ 1.05
+        const scale = 0.88 + Math.random() * 0.17;
+
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.zIndex = 20 + i;
+        el.style.setProperty('--rot', rot + 'deg');
+        el.style.setProperty('--scale', scale);
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+
+        container.appendChild(el);
+        popupStack.push({ el, ad });
+    });
+
+    // Rapid-fire cascade: popups flood the screen fast
+    popupStack.forEach(({ el }, i) => {
+        setTimeout(() => {
+            el.style.opacity = '1';
+            el.classList.add('entering');
+            Audio.sfx.popupSpawn();
+            setTimeout(() => {
+                el.classList.remove('entering');
+                const r = getComputedStyle(el).getPropertyValue('--rot');
+                const s = getComputedStyle(el).getPropertyValue('--scale');
+                el.style.transform = `scale(${s}) rotate(${r})`;
+            }, 380);
+        }, i * 50);  // faster cascade
+    });
+
+    // Only the topmost popup is interactive
+    setTimeout(() => enableTopPopup(), popupStack.length * 50 + 420);
+}
+
+function enableTopPopup() {
+    // Disable all, then enable top
+    popupStack.forEach(({ el }) => {
+        el.style.pointerEvents = 'none';
+        el.style.filter = 'brightness(0.6)';
+    });
+    // Find topmost non-dismissed
+    for (let i = popupStack.length - 1; i >= 0; i--) {
+        if (!popupStack[i].el.classList.contains('dismissed')) {
+            popupStack[i].el.style.pointerEvents = 'auto';
+            popupStack[i].el.style.filter = 'brightness(1)';
+            // Also brighten the one directly behind for depth feel
+            if (i - 1 >= 0 && !popupStack[i-1].el.classList.contains('dismissed')) {
+                popupStack[i-1].el.style.filter = 'brightness(0.75)';
+            }
+            if (i - 2 >= 0 && !popupStack[i-2].el.classList.contains('dismissed')) {
+                popupStack[i-2].el.style.filter = 'brightness(0.65)';
+            }
+            return;
+        }
+    }
+    // All dismissed
+    if (G.goodAdsFound < G.required && G.active) {
+        endLevel(false);
+    }
+}
+
+function buildPopupEl(ad, index) {
+    const el = document.createElement('div');
+    el.className = 'popup-ad';
+
+    el.innerHTML = `
+        <div class="popup-titlebar">
+            <div class="popup-titlebar-left">
+                <span class="popup-titlebar-icon">🌐</span>
+                <span>RentFinder.ca — Ad #${index + 1}</span>
+            </div>
+            <div class="popup-titlebar-btns">
+                <div class="win-btn win-btn-min"></div>
+                <div class="win-btn win-btn-max"></div>
+                <div class="win-btn win-btn-close" data-action="close" title="Dismiss"></div>
+            </div>
+        </div>
+        <div class="popup-body">
+            <span class="popup-ad-tag ${ad.tagClass}">${ad.tag}</span>
+            <div class="popup-ad-title">${ad.title}</div>
+            <div class="popup-ad-price">${ad.price}</div>
+            <div class="popup-ad-desc">${ad.desc}</div>
+            <div class="popup-ad-actions">
+                <button class="btn-select btn-select-yes" data-action="select">✅ SELECT THIS AD</button>
+                <button class="btn-select btn-select-no" data-action="dismiss">✕ DISMISS</button>
+            </div>
+        </div>
+    `;
+
+    // Close (X) button
+    el.querySelector('.win-btn-close').addEventListener('click', e => {
+        e.stopPropagation();
+        dismissOne(el, ad, false);
+    });
+    // SELECT button
+    el.querySelector('[data-action="select"]').addEventListener('click', e => {
+        e.stopPropagation();
+        dismissOne(el, ad, true);
+    });
+    // DISMISS button
+    el.querySelector('[data-action="dismiss"]').addEventListener('click', e => {
+        e.stopPropagation();
+        dismissOne(el, ad, false);
+    });
+
+    return el;
+}
+
+function dismissOne(el, ad, selected) {
+    if (!G.active) return;
+    if (el.classList.contains('dismissed')) return;
+
+    if (selected) {
+        handleSelect(ad);
+    } else {
+        Audio.sfx.dismiss();
+    }
+
+    el.classList.add('dismissed');
+    dismissedCount++;
+
+    setTimeout(() => {
+        el.style.display = 'none';
+        enableTopPopup();
+    }, 320);
+}
+
+function handleSelect(ad) {
+    if (ad.type === 'good') {
+        G.goodAdsFound++;
+        Audio.sfx.selectGood();
+        showToast(`✅ Great find! "${ad.title}" is a legit listing!`, 'good');
+        showFlash('good');
+        updateHUD();
+        if (G.goodAdsFound >= G.required) {
+            setTimeout(() => endLevel(true), 500);
+        }
+    } else if (ad.type === 'scam') {
+        G.money = Math.max(0, G.money - 500);
+        Audio.sfx.selectScam();
+        showToast(`🚨 SCAM! "${ad.title}" stole $500!`, 'bad');
+        showFlash('bad');
+        updateHUD();
+    } else if (ad.type === 'bad') {
+        G.energy = Math.max(0, G.energy - 15);
+        Audio.sfx.selectBad();
+        showToast(`⚠️ Bad deal! "${ad.title}" — terrible rules! -15 Energy`, 'warn');
+        showFlash('warn');
+        updateHUD();
+        if (G.energy <= 0) {
+            setTimeout(() => endLevel(false), 500);
+        }
+    }
+}
+
+// ==================== GAME FLOW ====================
+$('btn-start').addEventListener('click', () => {
+    Audio.init();
+    Audio.sfx.startGame();
+    $('start-screen').style.display = 'none';
+    $('game-screen').style.display = 'block';
+    resetGame();
+    updateHUD();
+    $('level-intro').classList.add('active');
+});
+
+$('btn-begin').addEventListener('click', () => {
+    Audio.sfx.click();
+    $('level-intro').classList.remove('active');
+    startLevel1();
+});
+
+$('btn-retry').addEventListener('click', () => {
+    Audio.sfx.click();
+    $('result-overlay').classList.remove('active');
+    $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
+    cleanupLevel2();
+    resetGame();
+    // Reset HUD labels back to Level 1
+    $('hud-level').textContent = 'LEVEL 1';
+    document.querySelector('.hud-right .hud-item:first-child .hud-label').textContent = 'Good Ads Found';
+    document.querySelector('.hud-right .hud-item:first-child .hud-icon').textContent = '✅';
+    updateHUD();
+    $('level-intro').classList.add('active');
+});
+
+// NEXT LEVEL button (Level 1 win → Level 2)
+$('btn-next-level').addEventListener('click', () => {
+    Audio.sfx.click();
+    $('result-overlay').classList.remove('active');
+    $('desktop-bg').classList.remove('active');
+    $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
+    G.level = 2;
+    showLevel2Intro();
+});
+
+// Level 2 BEGIN button
+$('btn-begin-l2').addEventListener('click', () => {
+    Audio.sfx.click();
+    $('level2-intro').classList.remove('active');
+    startLevel2();
+});
+
+// Knowledge popup GOT IT button
+$('kp-btn').addEventListener('click', () => {
+    Audio.sfx.click();
+    $('knowledge-popup').classList.remove('active');
+    $('kp-backdrop').classList.remove('active');
+    G.l2Active = true;  // resume game
+    // Check win after dismissing popup
+    if (G.l2CluesFound >= G.l2TotalClues) {
+        setTimeout(() => endLevel2(true), 300);
+    }
+});
+
+function resetGame() {
+    G.money = 3000; G.energy = 100;
+    G.goodAdsFound = 0; G.timer = 20;
+    G.active = false; G.level = 1;
+    G.l2Timer = 60; G.l2CluesFound = 0; G.l2Active = false;
+    clearInterval(G.interval);
+    $('desktop-bg').classList.remove('active');
+    $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
+    cleanupLevel2();
+}
+
+function startLevel1() {
+    G.active = true;
+    G.level = 1;
+    G.timer = G.maxTime;
+    G.goodAdsFound = 0;
+    updateHUD();
+
+    Audio.startBGM();
+
+    // Update fake taskbar clock
+    const now = new Date();
+    $('taskbar-time').textContent = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+
+    $('desktop-bg').classList.add('active');
+
+    // Shuffle & spawn
+    const shuffled = shuffle(allAds);
+    spawnPopups(shuffled);
+
+    // Timer
+    G.interval = setInterval(() => {
+        G.timer--;
+        updateHUD();
+        if (G.timer <= 5 && G.timer > 0) Audio.sfx.timerWarning();
+        if (G.timer <= 0) endLevel(false);
+    }, 1000);
+}
+
+function endLevel(won) {
+    G.active = false;
+    clearInterval(G.interval);
+    Audio.stopBGM();
+
+    if (won) {
+        Audio.sfx.levelWin();
+    } else {
+        Audio.sfx.levelLose();
+    }
+
+    setTimeout(() => {
+        if (won) {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'LEVEL 1 COMPLETE!';
+            $('result-title').className = 'win';
+            $('result-msg').textContent = 'Amazing! You spotted the real listings through all those pop-ups! Ready for the room inspection?';
+            // Show NEXT LEVEL button if money > 0 and energy > 0
+            if (G.money > 0 && G.energy > 0) {
+                $('btn-retry').style.display = 'none';
+                $('btn-next-level').style.display = 'inline-block';
+            } else {
+                $('btn-retry').textContent = 'PLAY AGAIN';
+                $('btn-retry').style.display = 'inline-block';
+                $('btn-next-level').style.display = 'none';
+            }
+        } else {
+            $('result-icon').textContent = '😵';
+            if (G.energy <= 0) {
+                $('result-title').textContent = 'NO ENERGY!';
+                $('result-msg').textContent = 'You ran out of energy dealing with terrible landlords...';
+            } else if (G.timer <= 0) {
+                $('result-title').textContent = "TIME'S UP!";
+                $('result-msg').textContent = `You only found ${G.goodAdsFound} of ${G.required} good ads before time ran out.`;
+            } else {
+                $('result-title').textContent = 'NOT ENOUGH!';
+                $('result-msg').textContent = `You dismissed all ads but only found ${G.goodAdsFound} of ${G.required} good listings.`;
+            }
+            $('result-title').className = 'lose';
+            $('btn-retry').textContent = 'TRY AGAIN';
+            $('btn-retry').style.display = 'inline-block';
+            $('btn-next-level').style.display = 'none';
+        }
+
+        $('result-ads-found').textContent = `${G.goodAdsFound} / ${G.required}`;
+        $('result-time').textContent = `${G.timer}s`;
+        $('result-money').textContent = `$${G.money.toLocaleString()}`;
+        $('result-energy').textContent = G.energy;
+
+        $('result-overlay').classList.add('active');
+    }, 500);
+}
+
+// ==================== LEVEL 2: ROOM INSPECTION ====================
+
+// Hotspot definitions (coordinates based on 1920×1080 reference)
+// Each hotspot: { id, x, y, w, h, icon, title, text, tip }
+const L2_HOTSPOTS = [
+    {
+        id: 'window',
+        // Window area per user spec: (150,120) to (800,900) on 1920×1080
+        x: 150, y: 120, w: 650, h: 780,
+        icon: '🪟',
+        title: 'WINDOW — NOISE CHECK!',
+        text: 'You opened the window and instantly heard the deafening roar of a construction drill! 🔨🔨🔨',
+        tip: '💡 噪音评估：看房一定要开窗听听周边的环境音。Check the surrounding noise by opening the window during your viewing. Construction, traffic, or loud neighbours can seriously affect your quality of life!'
+    }
+];
+
+// Reference resolution for hotspot coordinates
+const REF_W = 1920;
+const REF_H = 1080;
+
+function showLevel2Intro() {
+    // Update HUD for Level 2
+    $('hud-level').textContent = 'LEVEL 2';
+    $('level2-intro').classList.add('active');
+}
+
+function updateHUDLevel2() {
+    $('hud-money').textContent = `$${G.money.toLocaleString()}`;
+    $('hud-energy').textContent = G.energy;
+    $('hud-score').textContent = `${G.l2CluesFound} / ${G.l2TotalClues}`;
+    $('hud-timer').textContent = G.l2Timer;
+    const pct = (G.l2Timer / G.l2MaxTime) * 100;
+    $('timer-bar').style.width = pct + '%';
+    $('timer-bar').classList.toggle('warning', G.l2Timer <= 10);
+}
+
+function cleanupLevel2() {
+    $('room-container').classList.remove('active');
+    // Remove dynamically added hotspot areas, markers
+    $('room-container').querySelectorAll('.hotspot-area, .found-marker, .wrong-marker').forEach(el => el.remove());
+    $('knowledge-popup').classList.remove('active');
+    $('kp-backdrop').classList.remove('active');
+    $('level2-intro').classList.remove('active');
+    // Reset hotspot found states
+    L2_HOTSPOTS.forEach(hs => hs.found = false);
+    // Remove room click listener
+    $('room-container').removeEventListener('click', onRoomMissClick);
+}
+
+function startLevel2() {
+    G.l2Active = true;
+    G.l2Timer = G.l2MaxTime;
+    G.l2CluesFound = 0;
+    G.level = 2;
+
+    // Update HUD labels for Level 2
+    $('hud-level').textContent = 'LEVEL 2';
+    // Change "Good Ads Found" label to "Clues Found"
+    document.querySelector('.hud-right .hud-item:first-child .hud-label').textContent = 'Clues Found';
+    document.querySelector('.hud-right .hud-item:first-child .hud-icon').textContent = '🔍';
+
+    updateHUDLevel2();
+
+    Audio.startBGM2();
+
+    // Show room
+    $('room-container').classList.add('active');
+
+    // Wait for image to load, then place hotspots
+    const img = $('room-bg');
+    function placeHotspots() {
+        const container = $('room-container');
+        const imgRect = img.getBoundingClientRect();
+        const contRect = container.getBoundingClientRect();
+
+        // The image is object-fit:contain, so we need actual displayed dimensions
+        const imgNatW = img.naturalWidth || REF_W;
+        const imgNatH = img.naturalHeight || REF_H;
+        const contW = contRect.width;
+        const contH = contRect.height;
+
+        // Calculate displayed image size and offset (object-fit: contain)
+        const imgAspect = imgNatW / imgNatH;
+        const contAspect = contW / contH;
+        let dispW, dispH, offX, offY;
+
+        if (contAspect > imgAspect) {
+            // Container wider than image — image fills height
+            dispH = contH;
+            dispW = contH * imgAspect;
+            offX = (contW - dispW) / 2;
+            offY = 0;
+        } else {
+            // Container taller than image — image fills width
+            dispW = contW;
+            dispH = contW / imgAspect;
+            offX = 0;
+            offY = (contH - dispH) / 2;
+        }
+
+        // Scale factor from reference (1920×1080) to displayed size
+        const scaleX = dispW / REF_W;
+        const scaleY = dispH / REF_H;
+
+        L2_HOTSPOTS.forEach(hs => {
+            if (hs.found) return;
+            hs.found = false;
+
+            const area = document.createElement('div');
+            area.className = 'hotspot-area';
+            area.dataset.hotspotId = hs.id;
+            area.style.left = (offX + hs.x * scaleX) + 'px';
+            area.style.top = (offY + hs.y * scaleY) + 'px';
+            area.style.width = (hs.w * scaleX) + 'px';
+            area.style.height = (hs.h * scaleY) + 'px';
+
+            area.addEventListener('click', (e) => {
+                e.stopPropagation();
+                onHotspotClick(hs, area);
+            });
+
+            container.appendChild(area);
+        });
+
+        // Click anywhere else on the room = wrong click
+        container.addEventListener('click', onRoomMissClick);
+    }
+
+    if (img.complete) {
+        placeHotspots();
+    } else {
+        img.addEventListener('load', placeHotspots, { once: true });
+    }
+
+    // Timer
+    G.interval = setInterval(() => {
+        if (!G.l2Active) return; // paused during knowledge popup
+        G.l2Timer--;
+        updateHUDLevel2();
+        if (G.l2Timer <= 10 && G.l2Timer > 0) Audio.sfx.timerWarning();
+        if (G.l2Timer <= 0) endLevel2(false);
+    }, 1000);
+}
+
+function onHotspotClick(hs, areaEl) {
+    if (!G.l2Active || hs.found) return;
+    hs.found = true;
+    G.l2CluesFound++;
+    G.l2Active = false; // pause while showing knowledge popup
+
+    // Play window open + drill sequence
+    Audio.sfx.windowOpen();
+    setTimeout(() => Audio.sfx.drillNoise(), 400);
+    Audio.sfx.clueFound();
+
+    // Show found marker at center of hotspot
+    const container = $('room-container');
+    const rect = areaEl.getBoundingClientRect();
+    const contRect = container.getBoundingClientRect();
+    const marker = document.createElement('div');
+    marker.className = 'found-marker';
+    marker.style.left = (rect.left - contRect.left + rect.width / 2) + 'px';
+    marker.style.top = (rect.top - contRect.top + rect.height / 2) + 'px';
+    container.appendChild(marker);
+
+    // Remove hotspot area (no longer clickable)
+    areaEl.remove();
+
+    updateHUDLevel2();
+    showFlash('good');
+    showToast(`🔍 Clue found! "${hs.title}"`, 'good');
+
+    // Show knowledge popup after a short delay (let drill sound play)
+    setTimeout(() => {
+        $('kp-icon').textContent = hs.icon;
+        $('kp-title').textContent = hs.title;
+        $('kp-text').textContent = hs.text;
+        $('kp-tip').textContent = hs.tip;
+        $('kp-backdrop').classList.add('active');
+        $('knowledge-popup').classList.add('active');
+    }, 800);
+}
+
+function onRoomMissClick(e) {
+    if (!G.l2Active) return;
+    // Ignore clicks on hotspots or markers
+    if (e.target.closest('.hotspot-area') || e.target.closest('.found-marker')) return;
+
+    // Wrong click — penalty
+    G.l2Timer = Math.max(0, G.l2Timer - 5);
+    Audio.sfx.wrongClick();
+    showFlash('bad');
+
+    // Show -5s penalty text
+    const penalty = document.createElement('div');
+    penalty.className = 'penalty-text';
+    penalty.textContent = '-5s';
+    penalty.style.left = e.clientX + 'px';
+    penalty.style.top = e.clientY + 'px';
+    penalty.style.transform = 'translate(-50%, -50%)';
+    document.body.appendChild(penalty);
+    setTimeout(() => penalty.remove(), 1000);
+
+    // Show wrong marker at click position
+    const container = $('room-container');
+    const contRect = container.getBoundingClientRect();
+    const wrongMark = document.createElement('div');
+    wrongMark.className = 'wrong-marker';
+    wrongMark.textContent = '✕';
+    wrongMark.style.left = (e.clientX - contRect.left) + 'px';
+    wrongMark.style.top = (e.clientY - contRect.top) + 'px';
+    container.appendChild(wrongMark);
+    setTimeout(() => wrongMark.remove(), 800);
+
+    updateHUDLevel2();
+    showToast('❌ Nothing here! -5 seconds', 'bad');
+
+    if (G.l2Timer <= 0) endLevel2(false);
+}
+
+function endLevel2(won) {
+    G.l2Active = false;
+    clearInterval(G.interval);
+    Audio.stopBGM();
+
+    // Remove room click listener
+    $('room-container').removeEventListener('click', onRoomMissClick);
+
+    if (won) {
+        Audio.sfx.levelWin();
+    } else {
+        Audio.sfx.levelLose();
+    }
+
+    setTimeout(() => {
+        if (won) {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'LEVEL 2 COMPLETE!';
+            $('result-title').className = 'win';
+            $('result-msg').textContent = 'Great detective work! You found the hidden problem in the apartment. You\'re becoming a rental survival expert!';
+        } else {
+            $('result-icon').textContent = '😵';
+            $('result-title').textContent = "TIME'S UP!";
+            $('result-title').className = 'lose';
+            $('result-msg').textContent = `You ran out of time! Only found ${G.l2CluesFound} of ${G.l2TotalClues} clues. The apartment\'s problems went unnoticed...`;
+        }
+        $('btn-retry').textContent = 'PLAY AGAIN';
+        $('btn-retry').style.display = 'inline-block';
+        $('btn-next-level').style.display = 'none';
+
+        $('result-ads-found').textContent = `${G.l2CluesFound} / ${G.l2TotalClues}`;
+        $('result-time').textContent = `${G.l2Timer}s`;
+        $('result-money').textContent = `$${G.money.toLocaleString()}`;
+        $('result-energy').textContent = G.energy;
+
+        // Change stat label back
+        document.querySelectorAll('.result-overlay .stat-box')[0].querySelector('.stat-label').textContent = 'Clues Found';
+
+        $('result-overlay').classList.add('active');
+    }, 500);
+}
+
+// ==================== MUTE TOGGLE ====================
+$('mute-btn').addEventListener('click', () => {
+    Audio.init();
+    const muted = Audio.toggle();
+    $('mute-btn').textContent = muted ? '🔇' : '🔊';
+    $('mute-btn').classList.toggle('muted', muted);
+    if (!muted) Audio.sfx.click();
+});
+</script>
+
+</body>
+</html>

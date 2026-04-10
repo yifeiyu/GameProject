@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Survival</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== START SCREEN ==================== -->
+<div id="start-screen">
+    <div class="float-icon" style="top:10%;left:8%;animation-delay:0s;">🏠</div>
+    <div class="float-icon" style="top:20%;right:12%;animation-delay:1s;">🔑</div>
+    <div class="float-icon" style="top:60%;left:15%;animation-delay:2s;">📋</div>
+    <div class="float-icon" style="top:70%;right:10%;animation-delay:0.5s;">💰</div>
+    <div class="float-icon" style="top:40%;left:5%;animation-delay:3s;">📦</div>
+    <div class="float-icon" style="top:80%;left:50%;animation-delay:1.5s;">🏢</div>
+    <div class="float-icon" style="top:15%;left:45%;animation-delay:2.5s;">🛏️</div>
+    <div class="float-icon" style="top:55%;right:20%;animation-delay:0.8s;">📄</div>
+
+    <div class="title-container">
+        <div class="title-rental">RENTAL</div>
+        <div class="title-survival">SURVIVAL</div>
+        <div class="subtitle">Can you survive the rental market?</div>
+    </div>
+    <button class="start-btn" id="btn-start">GAME START</button>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div id="game-screen">
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-left">
+            <div class="level-badge" id="hud-level">LEVEL 1</div>
+            <div class="hud-item">
+                <span class="hud-icon">💰</span>
+                <div>
+                    <div class="hud-label">Money</div>
+                    <div class="hud-value money-value" id="hud-money">$3,000</div>
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-icon">⚡</span>
+                <div>
+                    <div class="hud-label">Energy</div>
+                    <div class="hud-value energy-value" id="hud-energy">100</div>
+                </div>
+            </div>
+        </div>
+        <div class="hud-right">
+            <div class="hud-item">
+                <span class="hud-icon">✅</span>
+                <div>
+                    <div class="hud-label">Good Ads Found</div>
+                    <div class="hud-value score-value" id="hud-score">0 / 3</div>
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-icon">⏱️</span>
+                <div>
+                    <div class="hud-label">Time Left</div>
+                    <div class="hud-value timer-value" id="hud-timer">20</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="timer-bar-container">
+        <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+    </div>
+
+    <!-- Level 1 Intro -->
+    <div class="level-intro" id="level-intro">
+        <h1>📋 LEVEL 1</h1>
+        <h2>Spot the Real Listings</h2>
+        <p>
+            You just opened a rental website and <strong style="color:#ff6b6b;">pop-up ads are flooding your screen!</strong><br><br>
+            🟢 <strong style="color:#4ecdc4;">Good Ads</strong> — Real listings! Select them to score!<br>
+            🔴 <strong style="color:#ff6b6b;">Scam Ads</strong> — Selecting costs <strong style="color:#ff6b6b;">$500</strong><br>
+            🟡 <strong style="color:#ffe66d;">Bad Rule Ads</strong> — Selecting drains <strong style="color:#ffe66d;">Energy</strong>
+        </p>
+        <div class="goal-text">
+            🎯 Find 3 Good Ads within 20 seconds<br>
+            <span style="font-size:13px;color:#888;">Close the front popup to see the one behind it!</span>
+        </div>
+        <button class="btn-begin" id="btn-begin">BEGIN</button>
+    </div>
+
+    <!-- Fake Desktop -->
+    <div class="desktop-bg" id="desktop-bg">
+        <div class="desktop-icons">
+            <div class="desktop-icon"><div class="icon-img">🗂️</div><div class="icon-label">My Files</div></div>
+            <div class="desktop-icon"><div class="icon-img">🌐</div><div class="icon-label">Browser</div></div>
+            <div class="desktop-icon"><div class="icon-img">🗑️</div><div class="icon-label">Trash</div></div>
+            <div class="desktop-icon"><div class="icon-img">📧</div><div class="icon-label">Email</div></div>
+        </div>
+        <div class="taskbar">
+            <div class="taskbar-btn">🏠 Start</div>
+            <div class="taskbar-btn">🌐 RentFinder.ca</div>
+            <div class="taskbar-time" id="taskbar-time">12:00 PM</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    <!-- Flash -->
+    <div class="feedback-flash" id="flash"></div>
+
+    <!-- Result Overlay -->
+    <div class="result-overlay" id="result-overlay">
+        <div class="result-icon" id="result-icon"></div>
+        <h1 id="result-title"></h1>
+        <p id="result-msg"></p>
+        <div class="stats">
+            <div class="stat-box"><div class="stat-val" id="result-ads-found">0</div><div class="stat-label">Good Ads</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-time">0s</div><div class="stat-label">Time Left</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-money">$0</div><div class="stat-label">Money</div></div>
+            <div class="stat-box"><div class="stat-val" id="result-energy">0</div><div class="stat-label">Energy</div></div>
+        </div>
+        <button class="btn-retry" id="btn-retry">TRY AGAIN</button>
+        <button class="btn-next-level" id="btn-next-level" style="display:none;">NEXT LEVEL ➜</button>
+    </div>
+
+    <!-- Level 2 Intro -->
+    <div class="level-intro" id="level2-intro">
+        <h1>🔍 LEVEL 2</h1>
+        <h2>Detective Mode — Room Inspection</h2>
+        <p>
+            You're visiting an apartment in person!<br>
+            Look carefully at this living room and <strong style="color:#ff6b6b;">find the hidden clues</strong> that reveal problems.<br><br>
+            🔍 <strong style="color:#4ecdc4;">Click suspicious areas</strong> to investigate<br>
+            ❌ <strong style="color:#ff6b6b;">Wrong clicks</strong> cost <strong style="color:#ff6b6b;">5 seconds</strong><br>
+            ✅ <strong style="color:#4ecdc4;">Find the clue</strong> to learn a rental survival tip!
+        </p>
+        <div class="l2-preview">
+            <img src="photo/LivingRoom.png" alt="Room Preview">
+        </div>
+        <div class="goal-text">
+            🎯 Find the hidden clue within 60 seconds!<br>
+            <span style="font-size:13px;color:#888;">Click on anything that looks suspicious…</span>
+        </div>
+        <button class="btn-begin" id="btn-begin-l2">BEGIN INSPECTION</button>
+    </div>
+
+    <!-- Level 2: Room Inspection -->
+    <div class="room-container" id="room-container">
+        <img src="photo/LivingRoom.png" class="room-bg" id="room-bg" alt="Living Room">
+    </div>
+</div>
+
+<!-- Knowledge Popup (Level 2) -->
+<div class="kp-backdrop" id="kp-backdrop"></div>
+<div class="knowledge-popup" id="knowledge-popup">
+    <div class="kp-icon" id="kp-icon">🪟</div>
+    <div class="kp-title" id="kp-title">CLUE FOUND!</div>
+    <img class="kp-image" id="kp-image" src="" alt="Evidence" style="display:none;">
+    <div class="kp-text" id="kp-text"></div>
+    <div class="kp-tip" id="kp-tip"></div>
+    <button class="kp-btn" id="kp-btn">GOT IT!</button>
+</div>
+
+<!-- Mute Toggle -->
+<button class="mute-btn" id="mute-btn" title="Toggle Sound">🔊</button>
+
+<!-- ==================== SCRIPTS (load order matters) ==================== -->
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/level1.js"></script>
+<script src="js/level2.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
