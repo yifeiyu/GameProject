@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rental Survival</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700;900&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/level4.css">
+    <link rel="stylesheet" href="css/level5.css">
 </head>
 <body>
 
@@ -26,6 +29,22 @@
         <div class="subtitle">Can you survive the rental market?</div>
     </div>
     <button class="start-btn" id="btn-start">GAME START</button>
+</div>
+
+<!-- ==================== DEBUG JUMP BUTTONS (bottom-right) ==================== -->
+<div id="debug-jump-panel" style="
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 9999;
+">
+    <button id="btn-skip-to-l2" style="font-size:11px;padding:5px 12px;background:#1a3a5a;color:#cde;border:1px solid #3a6a9a;border-radius:6px;cursor:pointer;opacity:0.88;">⏩ L2</button>
+    <button id="btn-skip-to-l3" style="font-size:11px;padding:5px 12px;background:#3a1a5a;color:#dce;border:1px solid #7a3a9a;border-radius:6px;cursor:pointer;opacity:0.88;">⏩ L3</button>
+    <button id="btn-skip-to-l4" style="font-size:11px;padding:5px 12px;background:#4a3728;color:#ddc;border:1px solid #8a6a48;border-radius:6px;cursor:pointer;opacity:0.88;">⏩ L4</button>
+    <button id="btn-skip-to-l5" style="font-size:11px;padding:5px 12px;background:#2a4a28;color:#cdc;border:1px solid #4a8a48;border-radius:6px;cursor:pointer;opacity:0.88;">⏩ L5</button>
 </div>
 
 <!-- ==================== GAME SCREEN ==================== -->
@@ -122,6 +141,21 @@
         <button class="btn-next-level" id="btn-next-level" style="display:none;">NEXT LEVEL ➜</button>
     </div>
 
+    <!-- Game Ending Screen (shown after L5 win) -->
+    <div id="ending-screen">
+        <div id="ending-stars"></div>
+        <div id="ending-content">
+            <div id="ending-scene-top" class="ending-scene"></div>
+            <div id="ending-lines"></div>
+            <div id="ending-stats"></div>
+            <div id="ending-scene-bot" class="ending-scene"></div>
+            <div id="ending-footer">
+                <p id="ending-tagline"></p>
+                <button id="btn-ending-close">🎮 Play Again</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Level 2 Intro -->
     <div class="level-intro" id="level2-intro">
         <h1>🔍 LEVEL 2</h1>
@@ -146,6 +180,113 @@
     <!-- Level 2: Room Inspection -->
     <div class="room-container" id="room-container">
         <img src="photo/LivingRoom.png" class="room-bg" id="room-bg" alt="Living Room">
+
+        <!-- Landlord NPC (top-left corner) -->
+        <div id="l2-landlord-wrap">
+            <!-- Landlord character (SVG) -->
+            <svg id="l2-landlord-char" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+                <!-- Hair (thinning, grey-brown) -->
+                <path d="M20 28 Q22 12 40 10 Q58 12 60 28 Q55 18 40 18 Q25 18 20 28Z" fill="#7a6a5a"/>
+                <!-- Bald patch -->
+                <ellipse cx="40" cy="22" rx="14" ry="8" fill="#d4a07a"/>
+                <!-- Face -->
+                <ellipse cx="40" cy="32" rx="18" ry="20" fill="#d4a07a"/>
+                <!-- Ears -->
+                <ellipse cx="22" cy="32" rx="4" ry="5" fill="#c8956a"/>
+                <ellipse cx="58" cy="32" rx="4" ry="5" fill="#c8956a"/>
+                <!-- Eyes (small, squinting) -->
+                <ellipse cx="33" cy="28" rx="3" ry="2.5" fill="#fff"/>
+                <ellipse cx="47" cy="28" rx="3" ry="2.5" fill="#fff"/>
+                <circle cx="33.5" cy="28.5" r="1.8" fill="#5a3a1a"/>
+                <circle cx="47.5" cy="28.5" r="1.8" fill="#5a3a1a"/>
+                <!-- Eyebrows (thick, raised) -->
+                <path d="M29 24 Q33 22 37 24" stroke="#5a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M43 24 Q47 22 51 24" stroke="#5a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Moustache -->
+                <path d="M33 37 Q40 40 47 37 Q43 35 40 36 Q37 35 33 37Z" fill="#7a6050"/>
+                <!-- Big smile -->
+                <path d="M32 40 Q40 47 48 40" stroke="#b07050" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <!-- Neck -->
+                <rect x="35" y="50" width="10" height="7" rx="2" fill="#d4a07a"/>
+                <!-- Body: suit jacket (dark grey) -->
+                <path d="M16 57 Q18 55 40 55 Q62 55 64 57 L68 100 Q62 103 40 103 Q18 103 12 100Z" fill="#3a3a4a"/>
+                <!-- Shirt + tie -->
+                <path d="M33 55 L40 68 L47 55" fill="#eee"/>
+                <path d="M38 58 L40 75 L42 58 L40 55Z" fill="#c0302a"/>
+                <!-- Lapels -->
+                <path d="M33 55 L26 70 L33 65Z" fill="#2a2a3a"/>
+                <path d="M47 55 L54 70 L47 65Z" fill="#2a2a3a"/>
+                <!-- Arms -->
+                <path d="M16 62 Q4 72 6 88" stroke="#3a3a4a" stroke-width="9" fill="none" stroke-linecap="round"/>
+                <path d="M64 62 Q76 72 74 88" stroke="#3a3a4a" stroke-width="9" fill="none" stroke-linecap="round"/>
+                <!-- Hands -->
+                <circle cx="6" cy="90" r="6" fill="#d4a07a"/>
+                <circle cx="74" cy="90" r="6" fill="#d4a07a"/>
+                <!-- Legs (trousers) -->
+                <rect x="24" y="100" width="13" height="20" rx="5" fill="#2a2a3a"/>
+                <rect x="43" y="100" width="13" height="20" rx="5" fill="#2a2a3a"/>
+                <!-- Shoes -->
+                <ellipse cx="30" cy="121" rx="9" ry="4" fill="#1a1a1a"/>
+                <ellipse cx="49" cy="121" rx="9" ry="4" fill="#1a1a1a"/>
+                <!-- Name badge -->
+                <rect x="31" y="70" width="18" height="10" rx="2" fill="#ffe066"/>
+                <text x="40" y="78" text-anchor="middle" font-size="5" fill="#333" font-family="sans-serif">HOST</text>
+            </svg>
+            <!-- Speech bubble (opens to the right) -->
+            <div id="l2-landlord-bubble">
+                <p id="l2-landlord-text">Welcome! Let me show you around!</p>
+            </div>
+        </div>
+        <div id="l2-friend-wrap">
+            <!-- Speech bubble -->
+            <div id="l2-friend-bubble">
+                <p id="l2-friend-text">Hmm, let me think…</p>
+            </div>
+            <!-- Girl character (SVG) -->
+            <svg id="l2-friend-char" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+                <!-- Hair back -->
+                <ellipse cx="40" cy="30" rx="22" ry="24" fill="#4a2c0a"/>
+                <!-- Pigtail left -->
+                <ellipse cx="16" cy="42" rx="6" ry="14" fill="#4a2c0a" transform="rotate(-15 16 42)"/>
+                <!-- Pigtail right -->
+                <ellipse cx="64" cy="42" rx="6" ry="14" fill="#4a2c0a" transform="rotate(15 64 42)"/>
+                <!-- Face -->
+                <ellipse cx="40" cy="30" rx="18" ry="19" fill="#f5c9a0"/>
+                <!-- Hair top (fringe) -->
+                <path d="M22 22 Q40 10 58 22 Q50 18 40 18 Q30 18 22 22Z" fill="#4a2c0a"/>
+                <!-- Eyes -->
+                <ellipse cx="33" cy="27" rx="3" ry="3.5" fill="#fff"/>
+                <ellipse cx="47" cy="27" rx="3" ry="3.5" fill="#fff"/>
+                <circle cx="34" cy="28" r="2" fill="#333"/>
+                <circle cx="48" cy="28" r="2" fill="#333"/>
+                <!-- Eye shine -->
+                <circle cx="35" cy="27" r="0.7" fill="#fff"/>
+                <circle cx="49" cy="27" r="0.7" fill="#fff"/>
+                <!-- Blush -->
+                <ellipse cx="29" cy="33" rx="4" ry="2.5" fill="#f0a0a0" opacity="0.55"/>
+                <ellipse cx="51" cy="33" rx="4" ry="2.5" fill="#f0a0a0" opacity="0.55"/>
+                <!-- Smile -->
+                <path d="M34 36 Q40 41 46 36" stroke="#c0705a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <!-- Body / dress -->
+                <path d="M20 50 Q22 48 40 48 Q58 48 60 50 L65 95 Q62 98 40 98 Q18 98 15 95Z" fill="#e05080"/>
+                <!-- Dress collar -->
+                <path d="M32 48 L40 58 L48 48" fill="#fff" opacity="0.8"/>
+                <!-- Neck -->
+                <rect x="36" y="47" width="8" height="6" rx="2" fill="#f5c9a0"/>
+                <!-- Arms -->
+                <path d="M20 55 Q8 65 10 78" stroke="#f5c9a0" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M60 55 Q72 65 70 78" stroke="#f5c9a0" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <!-- Legs -->
+                <rect x="28" y="95" width="10" height="22" rx="5" fill="#5080d0"/>
+                <rect x="42" y="95" width="10" height="22" rx="5" fill="#5080d0"/>
+                <!-- Shoes -->
+                <ellipse cx="33" cy="118" rx="8" ry="4" fill="#333"/>
+                <ellipse cx="47" cy="118" rx="8" ry="4" fill="#333"/>
+                <!-- Dress bow -->
+                <path d="M36 52 Q40 56 44 52 Q40 50 36 52Z" fill="#ff80a0"/>
+                <circle cx="40" cy="52" r="2" fill="#ff4070"/>
+            </svg>
+        </div>
     </div>
 
     <!-- Level 3 Intro -->
@@ -167,6 +308,107 @@
     <div class="contract-wrapper" id="contract-wrapper" style="display:none;">
         <div class="contract-paper" id="contract-container" role="document" aria-label="Sample Tenancy Agreement">
             <!-- contract text will be injected here by level3.js -->
+        </div>
+    </div>
+
+    <!-- Level 4 Intro -->
+    <div class="level-intro" id="level4-intro">
+        <h1>📦 LEVEL 4</h1>
+        <h2>Sokoban — Moving Day!</h2>
+        <p>
+            The lease is signed — time to move the furniture in!<br><br>
+            🧑 <strong style="color:#4ecdc4;">WASD / Arrow Keys</strong> to move<br>
+            📦 Push <strong style="color:#c98a3d;">furniture</strong> onto the <strong style="color:#ff5555;">red target spots ✦</strong><br>
+            🚫 Furniture can only be <strong style="color:#ff6b6b;">pushed</strong>, not pulled! Don't push it into a corner!<br><br>
+            💪 <strong style="color:#ffe66d;">Stamina 200</strong> — costs 1 per step; undo also costs stamina!<br>
+            ⏱️ <strong style="color:#ff6b6b;">Time Limit 150s</strong> — shared across all rooms. Finish before dark!<br><br>
+            <span style="color:#888;font-size:13px;">
+                <kbd style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:3px;">Z</kbd> Undo (costs stamina) &nbsp;
+                <kbd style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:3px;">R</kbd> Reset room (costs ×10 stamina)
+            </span>
+        </p>
+        <div class="goal-text">
+            🎯 Push all furniture onto the target spots before stamina or time runs out!
+        </div>
+        <button class="btn-begin" id="btn-begin-l4">LET'S GO!</button>
+    </div>
+
+    <!-- Level 4: Sokoban Game Arena (canvas-based) -->
+    <div class="l4-wrapper" id="l4-wrapper" style="display:none;">
+        <canvas id="l4-canvas"></canvas>
+        <div class="l4-controls-hint">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Move</span>
+            <span><kbd>Z</kbd> Undo</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span>📱 Swipe to move</span>
+        </div>
+    </div>
+
+    <!-- Level 5 Intro -->
+    <div class="level-intro" id="level5-intro">
+        <h1>♻️ LEVEL 5</h1>
+        <h2>Garbage Collection Week</h2>
+        <p>
+            Moving day left 30 bags of garbage! Sort them and get them to the curb before the trucks arrive.<br><br>
+            🧑 <strong style="color:#4ecdc4;">Arrow Keys / WASD</strong> to move &nbsp;⎵ <strong style="color:#ffe66d;">SPACE</strong> to pick up / put down<br>
+            🏠 Use the <strong style="color:#c98a3d;">bins indoors</strong> to check categories (wrong bin = <strong style="color:#ff6b6b;">Energy -1</strong>)<br>
+            🚪 Walk through the <strong style="color:#ffe66d;">front door</strong> to reach the curb<br>
+            📦 <strong style="color:#4ecdc4;">Drop items on the curb</strong> before the matching truck arrives!<br><br>
+            🚛 <strong style="color:#ffe66d;">Trucks arrive at noon</strong> on scheduled days and stay <strong>5 seconds</strong><br>
+            📅 <strong>60 seconds = 1 day</strong> — week starts Saturday (no trucks Sat/Sun)<br>
+            ⚡ Your energy & money carry over from previous levels — be careful!
+        </p>
+        <div class="bin-preview">
+            <div class="bin-card kitchen"><span class="bin-emoji">🟢</span><span class="bin-name">Mon: Kitchen</span></div>
+            <div class="bin-card recycle-plastic"><span class="bin-emoji">🔵</span><span class="bin-name">Tue: Plastic</span></div>
+            <div class="bin-card recycle-paper"><span class="bin-emoji">⬛</span><span class="bin-name">Wed: Paper</span></div>
+            <div class="bin-card non-recyclable"><span class="bin-emoji">⚫</span><span class="bin-name">Thu: Non-Recycle</span></div>
+            <div class="bin-card hazardous"><span class="bin-emoji">🔴</span><span class="bin-name">Fri: Hazardous</span></div>
+        </div>
+        <div class="goal-text">
+            🎯 Get all 30 items collected by the trucks before running out of energy!<br>
+            <span style="font-size:13px;color:#888;">📱 Tap to interact, swipe to move</span>
+        </div>
+        <button class="btn-begin" id="btn-begin-l5">LET'S SORT!</button>
+    </div>
+
+    <!-- Level 5: Garbage Truck Schedule (shown for 5 seconds before game starts) -->
+    <div class="l5-schedule-overlay" id="l5-schedule-overlay">
+        <div class="l5-schedule-card">
+            <div class="l5-schedule-header">
+                <span class="l5-schedule-icon">🚛</span>
+                <h2>Weekly Garbage Truck Schedule</h2>
+                <p>Trucks arrive at NOON each day (30s mark) and stay 5 seconds!<br>
+                <span style="color:#ffe66d;">60 seconds = 1 day</span> · Week starts Saturday</p>
+            </div>
+            <table class="l5-schedule-table">
+                <thead>
+                    <tr><th>Day</th><th>Truck</th><th>Collects</th></tr>
+                </thead>
+                <tbody>
+                    <tr style="opacity:0.4"><td>Saturday</td><td>—</td><td>No collection (prep time!)</td></tr>
+                    <tr style="opacity:0.4"><td>Sunday</td><td>—</td><td>No collection (prep time!)</td></tr>
+                    <tr><td>Monday</td><td>🟢 Green Truck</td><td>🍌 Kitchen Waste</td></tr>
+                    <tr><td>Tuesday</td><td>🔵 Blue Truck</td><td>♻️ Plastic / Glass / Metal</td></tr>
+                    <tr><td>Wednesday</td><td>⬛ Black Truck</td><td>📰 Paper / Cardboard</td></tr>
+                    <tr><td>Thursday</td><td>⚫ Grey Truck</td><td>🗑️ Non-Recyclable</td></tr>
+                    <tr><td>Friday</td><td>🔴 Red Truck</td><td>☢️ Hazardous Waste</td></tr>
+                </tbody>
+            </table>
+            <div class="l5-schedule-countdown">
+                Starting in <span id="l5-schedule-timer">5</span>s…
+            </div>
+            <button class="btn-begin l5-skip-btn" id="l5-schedule-skip">GOT IT — START NOW</button>
+        </div>
+    </div>
+
+    <!-- Level 5: Garbage Sorting Game Arena (canvas-based) -->
+    <div class="l5-wrapper" id="l5-wrapper" style="display:none;">
+        <canvas id="l5-canvas"></canvas>
+        <div class="l5-controls-hint">
+            <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+            <span><kbd>Space</kbd> Pick up / Drop</span>
+            <span>📱 Tap to interact</span>
         </div>
     </div>
 </div>
@@ -200,7 +442,10 @@
 <script src="js/ui.js"></script>
 <script src="js/level1.js"></script>
 <script src="js/level2.js"></script>
+<script src="js/contract_full.js"></script>
 <script src="js/level3.js"></script>
+<script src="js/level4.js"></script>
+<script src="js/level5.js"></script>
 <script src="js/main.js"></script>
 
 </body>

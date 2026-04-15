@@ -9,6 +9,8 @@ function resetGame() {
     $('desktop-bg').classList.remove('active');
     $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
     cleanupLevel2();
+    if (typeof cleanupLevel4 === 'function') cleanupLevel4();
+    if (typeof cleanupLevel5 === 'function') cleanupLevel5();
 }
 
 function startLevel1() {
@@ -100,6 +102,46 @@ $('btn-start').addEventListener('click', () => {
     $('level-intro').classList.add('active');
 });
 
+$('btn-skip-to-l2').addEventListener('click', () => {
+    Audio.init();
+    Audio.sfx.startGame();
+    $('start-screen').style.display = 'none';
+    $('game-screen').style.display = 'block';
+    resetGame();
+    G.level = 2;
+    showLevel2Intro();
+});
+
+$('btn-skip-to-l3').addEventListener('click', () => {
+    Audio.init();
+    Audio.sfx.startGame();
+    $('start-screen').style.display = 'none';
+    $('game-screen').style.display = 'block';
+    resetGame();
+    G.level = 3;
+    showLevel3Intro();
+});
+
+$('btn-skip-to-l4').addEventListener('click', () => {
+    Audio.init();
+    Audio.sfx.startGame();
+    $('start-screen').style.display = 'none';
+    $('game-screen').style.display = 'block';
+    resetGame();
+    G.level = 4;
+    showLevel4Intro();
+});
+
+$('btn-skip-to-l5').addEventListener('click', () => {
+    Audio.init();
+    Audio.sfx.startGame();
+    $('start-screen').style.display = 'none';
+    $('game-screen').style.display = 'block';
+    resetGame();
+    G.level = 5;
+    showLevel5Intro();
+});
+
 $('btn-begin').addEventListener('click', () => {
     Audio.sfx.click();
     $('level-intro').classList.remove('active');
@@ -109,14 +151,43 @@ $('btn-begin').addEventListener('click', () => {
 $('btn-retry').addEventListener('click', () => {
     Audio.sfx.click();
     $('result-overlay').classList.remove('active');
+
+    const currentLevel = G.level;
+
+    // Clean up any previous level state
     $('desktop-bg').querySelectorAll('.popup-ad').forEach(el => el.remove());
-    cleanupLevel2();
-    resetGame();
-    $('hud-level').textContent = 'LEVEL 1';
-    document.querySelector('.hud-right .hud-item:first-child .hud-label').textContent = 'Good Ads Found';
-    document.querySelector('.hud-right .hud-item:first-child .hud-icon').textContent = '✅';
-    updateHUD();
-    $('level-intro').classList.add('active');
+    if (typeof cleanupLevel2 === 'function') cleanupLevel2();
+    if (typeof cleanupLevel4 === 'function') cleanupLevel4();
+    if (typeof cleanupLevel5 === 'function') cleanupLevel5();
+
+    if (currentLevel === 5) {
+        // Retry Level 5 — show its intro again
+        if (typeof showLevel5Intro === 'function') {
+            showLevel5Intro();
+        }
+    } else if (currentLevel === 4) {
+        // Retry Level 4 — restart the current Sokoban sub-level
+        if (typeof cleanupLevel4 === 'function') cleanupLevel4();
+        startLevel4();
+    } else if (currentLevel === 3) {
+        // Retry Level 3 — show its intro again
+        if (typeof showLevel3Intro === 'function') {
+            showLevel3Intro();
+        }
+    } else if (currentLevel === 2) {
+        // Retry Level 2 — show its intro again
+        if (typeof showLevel2Intro === 'function') {
+            showLevel2Intro();
+        }
+    } else {
+        // Level 1 or default — reset and show Level 1 intro
+        resetGame();
+        $('hud-level').textContent = 'LEVEL 1';
+        document.querySelector('.hud-right .hud-item:first-child .hud-label').textContent = 'Good Ads Found';
+        document.querySelector('.hud-right .hud-item:first-child .hud-icon').textContent = '✅';
+        updateHUD();
+        $('level-intro').classList.add('active');
+    }
 });
 
 $('btn-next-level').addEventListener('click', () => {
@@ -139,6 +210,25 @@ $('btn-next-level').addEventListener('click', () => {
             // Fallback: start level3 if function is missing
             if (typeof startLevel3 === 'function') startLevel3();
         }
+    } else if (G.level === 3) {
+        // Level 3 complete → Level 4
+        G.level = 4;
+        if (typeof showLevel4Intro === 'function') {
+            showLevel4Intro();
+        } else if (typeof startLevel4 === 'function') {
+            startLevel4();
+        }
+    } else if (G.level === 4) {
+        // Inside Level 4 Sokoban — advance to next sub-map or go to Level 5
+        if (typeof advanceLevel4Map === 'function') {
+            advanceLevel4Map();
+        }
+    } else if (G.level === 5) {
+        // Level 5 complete — no next level yet, go to main menu
+        if (typeof cleanupLevel5 === 'function') cleanupLevel5();
+        resetGame();
+        $('start-screen').style.display = 'block';
+        $('game-screen').style.display = 'none';
     } else {
         // default: go to main menu
         $('level-intro').classList.add('active');

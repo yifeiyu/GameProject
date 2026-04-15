@@ -1,0 +1,243 @@
+/* ==================== LEVEL 5 — GARBAGE SORTING ==================== */
+
+/* Canvas container — fullscreen below HUD, mirrors l4-wrapper */
+.l5-wrapper {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    margin-top: 0;
+    position: absolute;
+    top: 54px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f1a0f 0%, #1a2a1a 50%, #0f200f 100%);
+    transition: background 0.6s ease;
+}
+
+#l5-canvas {
+    background: transparent !important;
+    image-rendering: pixelated;
+    border-radius: 0;
+    box-shadow: none;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ── Controls hint (below canvas, matches Level 4 pattern) ───────── */
+.l5-controls-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    z-index: 10;
+    font-family: 'Roboto', sans-serif;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    user-select: none;
+}
+
+.l5-controls-hint kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    font-family: 'Roboto Mono', 'Courier New', monospace;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0 2px;
+}
+
+/* ── Intro screen ─────────────────────────────────────────────────── */
+#level5-intro h1 {
+    font-size: 2.5rem;
+}
+
+#level5-intro .bin-preview {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 18px auto;
+    flex-wrap: wrap;
+}
+
+#level5-intro .bin-preview .bin-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 100px;
+    transition: border-color 0.3s;
+}
+
+#level5-intro .bin-preview .bin-card .bin-emoji {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+#level5-intro .bin-preview .bin-card .bin-name {
+    font-size: 12px;
+    color: #aaa;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Category colors for the bin cards */
+#level5-intro .bin-card.kitchen          { border-color: #6a994e; }
+#level5-intro .bin-card.recycle-plastic  { border-color: #3a86ff; }
+#level5-intro .bin-card.recycle-paper    { border-color: #555555; background: rgba(255,255,255,0.03); }
+#level5-intro .bin-card.non-recyclable   { border-color: #8d99ae; }
+#level5-intro .bin-card.hazardous        { border-color: #e63946; }
+
+/* ── Garbage Truck Schedule Overlay ─────────────────────────────── */
+.l5-schedule-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.4s ease;
+}
+.l5-schedule-overlay.active {
+    display: flex;
+}
+
+.l5-schedule-card {
+    background: linear-gradient(145deg, #1a2a1a 0%, #0f1a0f 100%);
+    border: 2px solid rgba(100, 200, 100, 0.25);
+    border-radius: 18px;
+    padding: 36px 44px;
+    max-width: 560px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(80, 180, 80, 0.12);
+    animation: l5ScheduleSlideIn 0.5s ease;
+}
+
+@keyframes l5ScheduleSlideIn {
+    0%   { transform: translateY(-30px) scale(0.95); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.l5-schedule-header .l5-schedule-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 8px;
+}
+.l5-schedule-header h2 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    color: #4ecdc4;
+    margin-bottom: 6px;
+    line-height: 1.5;
+}
+.l5-schedule-header p {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 18px;
+}
+
+.l5-schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 22px;
+    font-size: 15px;
+}
+.l5-schedule-table thead th {
+    color: #aaa;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.l5-schedule-table tbody td {
+    padding: 10px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: #ddd;
+}
+.l5-schedule-table tbody tr {
+    transition: background 0.3s;
+}
+.l5-schedule-table tbody tr:hover {
+    background: rgba(255,255,255,0.04);
+}
+/* Day column */
+.l5-schedule-table tbody td:first-child {
+    font-weight: bold;
+    color: #ffe66d;
+    text-align: left;
+    padding-left: 12px;
+}
+/* Truck column */
+.l5-schedule-table tbody td:nth-child(2) {
+    font-weight: bold;
+}
+/* Collects column */
+.l5-schedule-table tbody td:nth-child(3) {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.l5-schedule-countdown {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 13px;
+    color: #ff6b6b;
+    margin-bottom: 14px;
+    animation: l5CountdownPulse 1s ease infinite;
+}
+#l5-schedule-timer {
+    font-size: 18px;
+    color: #ffe66d;
+}
+
+@keyframes l5CountdownPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.6; }
+}
+
+.l5-skip-btn {
+    font-size: 13px !important;
+    padding: 10px 24px !important;
+    opacity: 0.85;
+}
+
+/* ── Toast adjustments for sorting messages ──────────────────────── */
+.toast.good {
+    background: rgba(74, 217, 100, 0.92);
+    color: #fff;
+}
+
+.toast.bad {
+    background: rgba(230, 57, 70, 0.92);
+    color: #fff;
+}
+
+.toast.info {
+    background: rgba(74, 144, 217, 0.9);
+    color: #fff;
+}
+
+/* ── Win animation ──────────────────────────────────────────────── */
+@keyframes l5WinPulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.l5-wrapper.win-pulse #l5-canvas {
+    animation: l5WinPulse 0.5s ease 3;
+}

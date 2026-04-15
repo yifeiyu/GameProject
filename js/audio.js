@@ -109,8 +109,14 @@ const Audio = (() => {
             playTone(440, 0.1, 'square', 0.08, 0.1);
             playTone(550, 0.15, 'square', 0.1, 0.2);
         },
-
-        // --- Level 2 sounds ---
+        roommateOuch() {
+            // "Ow!" — surprised descending yelp + soft thud
+            playTone(520, 0.06, 'sine', 0.18);
+            playTone(480, 0.08, 'sine', 0.14, 0.05);
+            playTone(380, 0.12, 'triangle', 0.1, 0.1);
+            playTone(260, 0.18, 'triangle', 0.07, 0.2);
+            playNoise(0.05, 0.12);
+        },
         windowOpen() {
             // Creaky window opening sound
             playTone(180, 0.15, 'sawtooth', 0.08);

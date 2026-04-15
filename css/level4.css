@@ -1,0 +1,113 @@
+/* ==================== LEVEL 4 — SOKOBAN ==================== */
+
+/* The l4-wrapper and #l4-canvas base styles are in style.css.
+   This file adds Sokoban-specific overlays and polish. */
+
+/* Canvas container — center the canvas nicely */
+.l4-wrapper {
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background 0.6s ease;
+}
+
+#l4-canvas {
+    background: transparent !important;
+    image-rendering: pixelated;
+    border-radius: 8px;
+    /* box-shadow applied dynamically per room theme via JS */
+    transition: box-shadow 0.5s ease;
+}
+
+/* ── Sokoban HUD tweaks ─────────────────────────────────── */
+/* When Level 4 is active, tweak the money/energy labels */
+.hud-item .hud-label {
+    transition: color 0.3s ease;
+}
+
+/* ── On-screen control hints (shown below canvas) ───────── */
+.l4-controls-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    z-index: 10;
+    font-family: 'Roboto', sans-serif;
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    pointer-events: none;
+    user-select: none;
+}
+
+.l4-controls-hint kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    font-family: 'Roboto Mono', 'Courier New', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin: 0 2px;
+}
+
+/* ── Level intro Sokoban theme ──────────────────────────── */
+#level4-intro h1 {
+    font-size: 2.5rem;
+}
+
+#level4-intro .sokoban-preview {
+    display: grid;
+    grid-template-columns: repeat(5, 36px);
+    gap: 2px;
+    justify-content: center;
+    margin: 16px auto;
+    font-size: 22px;
+    line-height: 36px;
+    text-align: center;
+}
+
+#level4-intro .sokoban-preview .cell {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+}
+
+#level4-intro .sokoban-preview .wall   { background: #5c3d1e; }
+#level4-intro .sokoban-preview .floor  { background: #2c2c3a; }
+#level4-intro .sokoban-preview .target { background: #3a2040; }
+#level4-intro .sokoban-preview .box    { background: #5c4a1e; }
+#level4-intro .sokoban-preview .player { background: #1a3a5c; }
+
+/* ── Toast adjustments for Sokoban messages ─────────────── */
+.toast.info {
+    background: rgba(74, 144, 217, 0.9);
+    color: #fff;
+}
+
+/* ── Win animation ──────────────────────────────────────── */
+@keyframes sokobanWin {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+.l4-wrapper.win-pulse #l4-canvas {
+    animation: sokobanWin 0.5s ease 3;
+}
+
+/* ── Mobile-friendly: larger touch targets on small screens  */
+@media (max-width: 600px) {
+    .l4-controls-hint {
+        font-size: 10px;
+        gap: 10px;
+        bottom: 6px;
+    }
+    .l4-controls-hint kbd {
+        padding: 1px 5px;
+        font-size: 9px;
+    }
+}

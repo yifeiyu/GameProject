@@ -2,7 +2,7 @@
 const G = {
     money: 3000, energy: 100,
     goodAdsFound: 0, required: 3,
-    timer: 20, maxTime: 20,
+    timer: 30, maxTime: 30,
     interval: null, active: false,
     level: 1,
     // Level 2
@@ -13,6 +13,11 @@ const G = {
     // Level 3 (Contract scan)
     l3Timer: 60, l3MaxTime: 60,
     l3Found: 0, l3TotalTerms: 0,
+    // Level 4 (Moving Day — Sokoban)
+    l4Timer: 150, l4MaxTime: 150,
+    l4Active: false,
+    // Level 5 (Garbage Sorting)
+    l5Active: false,
 };
 
 // ==================== ALL 20 ADS ====================
@@ -59,7 +64,8 @@ const L2_ROOMS = [
                 title: 'WINDOW — NOISE CHECK!',
                 text: 'You opened the window and instantly heard the deafening roar of a construction drill! 🔨🔨🔨',
                 tip: '💡 Noise Assessment: Always open the window during a viewing to check the surrounding noise. Construction, traffic, or loud neighbours can seriously affect your quality of life!',
-                sfx: 'drill'   // which sound sequence to play
+                sfx: 'drill',   // which sound sequence to play
+                friendHint: "Hey, didn't we pass a construction crew on the way here? This street seems pretty noisy — maybe check the windows?",
             }
         ]
     },
@@ -74,7 +80,8 @@ const L2_ROOMS = [
                 title: 'FAUCET — WATER PRESSURE TEST!',
                 text: 'You turned on the faucet but only a tiny trickle came out... drip... drip... drip... 💧',
                 tip: '💡 Water Pressure Test: Always turn on the taps during a viewing. Older buildings and upper-floor units often suffer from low water pressure. Check both hot and cold water flow in the kitchen and bathroom!',
-                sfx: 'faucet'  // which sound sequence to play
+                sfx: 'faucet',  // which sound sequence to play
+                friendHint: "Hmm, the bathroom looks a bit old. I wonder if the plumbing is still working well — want to try the taps?",
             }
         ]
     },
@@ -90,7 +97,8 @@ const L2_ROOMS = [
                 text: 'You pushed the heavy wardrobe aside and discovered the wall behind it is covered in black mold! 🤢',
                 tip: '💡 Mold / Water Damage: Mold growth behind furniture is a sign of moisture leaks or poor ventilation. Prolonged exposure can cause respiratory allergies, asthma, and other health issues. Always check behind large furniture during a viewing!',
                 sfx: 'furnitureMove',
-                image: 'photo/moldyWall.png'
+                image: 'photo/moldyWall.png',
+                friendHint: "That wardrobe is pushed really close to the wall… don't you think it's a bit musty in here? Something might be hiding behind it.",
             },
             {
                 id: 'carpet',
@@ -100,7 +108,8 @@ const L2_ROOMS = [
                 text: 'You lifted the carpet under the bed and found tiny dark spots crawling around... BED BUGS! 🪳🪳🪳',
                 tip: '💡 Hygiene Hotspot: Carpets and mattress seams are the #1 hiding spot for bed bugs. Always inspect under rugs, along bed frames, and mattress edges. Look for small dark spots or tiny bugs. If you find any — run!',
                 sfx: 'girlScream',
-                image: 'photo/Bugs.png'
+                image: 'photo/Bugs.png',
+                friendHint: "Ugh, this carpet looks really old… I read that bed bugs love hiding under rugs and mattress edges. Maybe we should take a look?",
             }
         ]
     }
@@ -114,45 +123,45 @@ const L2_TOTAL_CLUES = L2_ROOMS.reduce((sum, room) => sum + room.hotspots.length
 const illegalTerms = [
     {
         id: 1,
-        phrase: "No pets of any kind are allowed.",
-        law: "Section 14: Clauses that attempt to prohibit pets are typically unenforceable under the RTA.",
-        consequence: "Neighbor complaints and the landlord demanding you remove your cat.",
+        phrase: "No pets of any kind are allowed in the unit at any time.",
+        law: "Section 14: Clauses that attempt to prohibit pets are often unenforceable under the RTA.",
+        consequence: "Neighbor complaints and pressure to remove your pet.",
     },
     {
         id: 2,
-        phrase: "The tenant must pay 3 months' rent as deposit.",
-        law: "Section 105: Landlords can only collect a last month's rent deposit — not an arbitrary multi-month cash deposit.",
-        consequence: "Short cashflow: next month you can't afford groceries.",
+        phrase: "The tenant agrees to pay 3 months' rent as a security deposit.",
+        law: "Section 105: Landlords may only collect a last month's rent deposit; multi-month security deposits are generally not permitted.",
+        consequence: "Immediate cashflow strain and reduced ability to pay essentials.",
     },
     {
         id: 3,
-        phrase: "Landlord may enter the unit at any time for inspection.",
-        law: "Sections 26/27: Landlord entry requires at least 24 hours' written notice except in emergencies.",
-        consequence: "Landlord barges in while you're showering — mental health hit.",
+        phrase: "Landlord reserves the right to enter for inspection at any time.",
+        law: "Sections 26/27: Landlord entry requires proper notice (usually 24 hours) except in emergencies.",
+        consequence: "Loss of privacy and unexpected intrusions into the unit.",
     },
     {
         id: 4,
-        phrase: "Post-dated checks are mandatory for rent payment.",
-        law: "Section 108: A landlord cannot force a tenant to provide post-dated cheques.",
-        consequence: "Auto-debit failure causes overdraft fees and penalties.",
+        phrase: "Tenant is required to provide 12 post-dated cheques upon signing.",
+        law: "Section 108: A landlord cannot compel tenants to provide post-dated cheques as a condition of tenancy.",
+        consequence: "Forced banking arrangements and potential overdraft issues.",
     },
     {
         id: 5,
-        phrase: "Tenant is responsible for all repairs including plumbing.",
-        law: "Section 20: Landlords must maintain the unit in a good state of repair and fit for habitation.",
-        consequence: "Pipe bursts — you pay $500 out of pocket to fix it.",
+        phrase: "Tenant is solely responsible for maintaining the rental unit in a good state of repair and complying with health and safety standards.",
+        law: "Section 20: Landlords remain responsible for maintaining the unit in a good state of repair and fit for habitation.",
+        consequence: "You may be billed for major repairs that should be the landlord's responsibility.",
     },
     {
         id: 6,
-        phrase: "Rent will increase by 10% every year automatically.",
-        law: "Section 120: Any rent increase must follow the government's rent increase guideline and proper notice.",
-        consequence: "Rent spikes — you need to take extra jobs to cover it.",
+        phrase: "The Landlord reserves the right to increase the monthly rent by 10% every six months to adjust for market inflation.",
+        law: "(Sample) Rent increase limits: Rent increases must follow provincial guidelines and proper notice; automatic frequent large increases are likely unenforceable.",
+        consequence: "Significant unaffordable rent spikes over time.",
     },
     {
         id: 7,
-        phrase: "The tenant must pay for professional carpet cleaning upon moving out.",
-        law: "Section 33: Tenants are responsible for basic cleanliness, not mandatory professional cleaning fees.",
-        consequence: "Landlord illegally deducts $300 from your deposit for professional cleaning.",
+        phrase: "No overnight guests allowed. Extra guests will cost $50/night.",
+        law: "(Sample) Reasonable enjoyment: Clauses that unreasonably restrict guests or impose arbitrary fees may be unenforceable.",
+        consequence: "You are restricted from having guests and may be charged unjust fees.",
     }
 ];
 
@@ -161,3 +170,48 @@ const L3_TOTAL_TERMS = illegalTerms.length;
 
 const REF_W = 1920;
 const REF_H = 1080;
+
+// ==================== LEVEL 5: GARBAGE SORTING ITEMS ====================
+// Each item has: id, emoji, name, category
+// Categories: kitchen / recycle-plastic / recycle-paper / non-recyclable / hazardous
+const GARBAGE_ITEMS = [
+    // Kitchen Waste (organic / compostable)
+    { id: 'g01', emoji: '🍌', name: 'Banana Peel',       category: 'kitchen' },
+    { id: 'g02', emoji: '🍎', name: 'Apple Core',        category: 'kitchen' },
+    { id: 'g03', emoji: '🥚', name: 'Eggshell',          category: 'kitchen' },
+    { id: 'g04', emoji: '🍞', name: 'Stale Bread',       category: 'kitchen' },
+    { id: 'g05', emoji: '🥬', name: 'Wilted Lettuce',    category: 'kitchen' },
+    { id: 'g06', emoji: '☕', name: 'Coffee Grounds',     category: 'kitchen' },
+
+    // Recycle — Plastic (Blue Bin)
+    { id: 'g07', emoji: '🧴', name: 'Plastic Bottle',    category: 'recycle-plastic' },
+    { id: 'g08', emoji: '🥤', name: 'Plastic Cup',       category: 'recycle-plastic' },
+    { id: 'g09', emoji: '🫙', name: 'Plastic Container',  category: 'recycle-plastic' },
+    { id: 'g10', emoji: '🛍️', name: 'Plastic Bag',      category: 'recycle-plastic' },
+    { id: 'g11', emoji: '🥫', name: 'Tin Can',           category: 'recycle-plastic' },
+    { id: 'g12', emoji: '🍶', name: 'Glass Bottle',      category: 'recycle-plastic' },
+
+    // Recycle — Paper (Black Bin)
+    { id: 'g13', emoji: '📰', name: 'Old Newspaper',     category: 'recycle-paper' },
+    { id: 'g14', emoji: '📦', name: 'Cardboard Box',     category: 'recycle-paper' },
+    { id: 'g15', emoji: '📄', name: 'Office Paper',      category: 'recycle-paper' },
+    { id: 'g16', emoji: '📚', name: 'Old Magazine',      category: 'recycle-paper' },
+    { id: 'g17', emoji: '✉️', name: 'Junk Mail',        category: 'recycle-paper' },
+    { id: 'g18', emoji: '🧾', name: 'Paper Receipt',     category: 'recycle-paper' },
+
+    // Non-Recyclable (general waste)
+    { id: 'g19', emoji: '🧽', name: 'Used Sponge',       category: 'non-recyclable' },
+    { id: 'g20', emoji: '🩹', name: 'Band-Aid',          category: 'non-recyclable' },
+    { id: 'g21', emoji: '🧻', name: 'Tissue Paper',      category: 'non-recyclable' },
+    { id: 'g22', emoji: '🥡', name: 'Greasy Food Box',   category: 'non-recyclable' },
+    { id: 'g23', emoji: '🩲', name: 'Old Underwear',     category: 'non-recyclable' },
+    { id: 'g24', emoji: '🖊️', name: 'Dried-up Pen',     category: 'non-recyclable' },
+
+    // Hazardous
+    { id: 'g25', emoji: '🔋', name: 'Old Battery',       category: 'hazardous' },
+    { id: 'g26', emoji: '💡', name: 'CFL Light Bulb',    category: 'hazardous' },
+    { id: 'g27', emoji: '🎨', name: 'Paint Can',         category: 'hazardous' },
+    { id: 'g28', emoji: '💊', name: 'Expired Medicine',   category: 'hazardous' },
+    { id: 'g29', emoji: '🧪', name: 'Cleaning Chemical', category: 'hazardous' },
+    { id: 'g30', emoji: '📱', name: 'Broken Phone',      category: 'hazardous' },
+];
